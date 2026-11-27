@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زمین تمرین پایتون</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="assets/style.css?v=023922">
+<link rel="stylesheet" href="assets/editor.css?v=023922">
+<link rel="stylesheet" href="assets/stepper.css?v=023922">
+<style>
+  :root { --fs: 18px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 1.2em 16px 3em; }
+  .top { display: flex; align-items: center; gap: .8em; flex-wrap: wrap; margin-bottom: .6em; }
+  .top h1 { margin: 0; font-size: 1.5em; flex: 1; }
+  .hint { color: var(--ink-2); font-size: .9em; margin-bottom: 1em; }
+  #pg .CodeMirror { min-height: 14em; }
+  .copy-row { display: flex; gap: .6em; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>💻 زمین تمرین پایتون</h1>
+    <a class="btn" href="setup.html">→ راهنمای نصب</a>
+  </div>
+  <p class="hint">کد را بنویس و <b>▶ اجرا</b> را بزن (یا <kbd>Ctrl</kbd>+<kbd>Enter</kbd>). پایتون داخل همین مرورگر اجرا می‌شود و نصب لازم ندارد. بار اول چند ثانیه طول می‌کشد. کدت در همین مرورگر نگه داشته می‌شود.</p>
+  <div id="pg"></div>
+  <div class="copy-row">
+    <button class="btn btn-primary" id="copy-for-teacher">📋 کپی کد و خطا برای فرستادن به مدرس</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="assets/errors-fa.js?v=023922"></script>
+<script src="assets/runner.js?v=023922"></script>
+<script src="assets/stepper-py.js?v=023922"></script>
+<script src="assets/stepper.js?v=023922"></script>
+<script src="assets/editor.js?v=023922"></script>
+<script>
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("pg-code"); } catch (e) {}
+    var last = null;
+    var r = makeRunner(document.getElementById("pg"), {
+      code: saved || 'name = input("اسمت چیه؟ ")\nprint(f"سلام {name}!")\n',
+      onResult: function (res) { last = res; },
+    });
+    r.cm.on("change", function () {
+      try { localStorage.setItem("pg-code", r.cm.getValue()); } catch (e) {}
+    });
+    document.getElementById("copy-for-teacher").onclick = function () {
+      var text = "کد:\n" + r.cm.getValue().trim();
+      if (last && !last.ok) text += "\n\nخطا:\n" + last.tb;
+      copyText(text);
+    };
+  })();
+</script>
+</body>
+</html>

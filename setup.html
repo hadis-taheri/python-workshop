@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نصب پایتون و VS Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=023922">
+<style>
+  :root { --fs: 18px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 1.5em 16px 4em; }
+  .lead { font-size: 1.1em; color: var(--ink-2); }
+  .os-tabs { display: flex; gap: .5em; margin: 1em 0 1.5em; flex-wrap: wrap; }
+  .os-tabs .btn[aria-pressed="true"] { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+  h1 { text-align: center; }
+  .lead { text-align: center; }
+  .os-tabs { justify-content: center; }
+  .step { display: grid; grid-template-columns: 2.6em 1fr; gap: 0 .9em; margin-bottom: 1.4em; }
+  .step .n { width: 2.2em; height: 2.2em; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; }
+  .step .body { background: var(--surface); padding: .9em 1.2em; }
+  .step h2 { font-size: 1.2em; margin-bottom: .3em; }
+  .step ol, .step ul { margin: .2em 0 .6em; padding-right: 1.3em; }
+  .warn { background: var(--bad-soft); border-right: 6px solid #f44336; padding: .6em .9em; margin: .6em 0; font-weight: 700; }
+  .ok { background: var(--ok-soft); border-right: 6px solid var(--accent); padding: .6em .9em; margin: .6em 0; }
+  .wrap { position: relative; }
+  .link-btn { display: inline-block; text-decoration: none; margin: .2em 0 .6em; }
+  [data-os] { display: none; }
+  body.os-win [data-os~="win"], body.os-mac [data-os~="mac"], body.os-linux [data-os~="linux"] { display: block; }
+  body.os-win li[data-os~="win"], body.os-mac li[data-os~="mac"], body.os-linux li[data-os~="linux"] { display: list-item; }
+  table { width: 100%; border-collapse: collapse; font-size: .92em; }
+  th, td { text-align: right; vertical-align: top; border-bottom: 1px solid var(--line); padding: .55em .4em; }
+  th { background: var(--surface-2); }
+  td code { white-space: nowrap; }
+  .fallback { background: var(--note); border-right: 6px solid var(--note-bar); padding: 1em 1.2em; margin-top: 2em; }
+  table { background: var(--surface); border-radius: 14px; overflow: hidden; }
+  @media (max-width: 600px) { .step { grid-template-columns: 1fr; } .step .n { margin-bottom: .4em; } td code { white-space: normal; } }
+</style>
+</head>
+<body class="os-win">
+<div class="wrap">
+  <h1>🐍 نصب پایتون و VS Code</h1>
+  <p class="lead">قبل از کارگاه این چند قدم را انجام بده (حدود ۱۵ دقیقه). اگر جایی گیر کردی، نگران نباش: پایین صفحه یک ادیتور آنلاین هست که بدون نصب کار می‌کند.</p>
+
+  <div class="os-tabs" role="group" aria-label="سیستم‌عامل">
+    <button class="btn" data-pick="win" aria-pressed="true">🪟 ویندوز</button>
+    <button class="btn" data-pick="mac" aria-pressed="false">🍎 مک</button>
+    <button class="btn" data-pick="linux" aria-pressed="false">🐧 لینوکس</button>
+  </div>
+
+  <!-- 1 -->
+  <div class="step">
+    <div class="n">۱</div>
+    <div class="body">
+      <h2>نصب Python</h2>
+      <div data-os="win">
+        <a class="btn btn-primary link-btn" href="https://www.python.org/downloads/" target="_blank" rel="noopener">دانلود Python از python.org</a>
+        <ol>
+          <li>روی دکمه‌ی زرد <b>Download Python 3.x</b> بزن.</li>
+          <li>فایل دانلودشده را اجرا کن.</li>
+        </ol>
+        <div class="warn">⚠️ مهم‌ترین قدم: در اولین صفحه‌ی نصب، تیک <code>Add python.exe to PATH</code> (پایین صفحه) را بزن، بعد <b>Install Now</b>. اگر این تیک را نزنی، بعداً پایتون پیدا نمی‌شود.</div>
+        <ol start="3"><li>آخر نصب اگر گزینه‌ی <b>Disable path length limit</b> آمد، رویش بزن.</li></ol>
+      </div>
+      <div data-os="mac">
+        <a class="btn btn-primary link-btn" href="https://www.python.org/downloads/" target="_blank" rel="noopener">دانلود Python از python.org</a>
+        <ol>
+          <li>روی دکمه‌ی زرد <b>Download Python 3.x</b> بزن و فایل <code>.pkg</code> را نصب کن.</li>
+          <li>آخر نصب، در پوشه‌ای که باز می‌شود روی <b>Install Certificates.command</b> دوبار کلیک کن.</li>
+        </ol>
+        <div class="ok">در مک دستورها با <code>python3</code> و <code>pip3</code> زده می‌شوند، نه <code>python</code>.</div>
+      </div>
+      <div data-os="linux">
+        <p>بیشتر توزیع‌ها پایتون را از قبل دارند. در ترمینال بزن:</p>
+        <pre class="code">python3 --version</pre>
+        <p>اگر نبود (اوبونتو/دبیان):</p>
+        <pre class="code">sudo apt install python3 python3-pip</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="step">
+    <div class="n">۲</div>
+    <div class="body">
+      <h2>نصب VS Code</h2>
+      <a class="btn btn-primary link-btn" href="https://code.visualstudio.com/download" target="_blank" rel="noopener">دانلود VS Code</a>
+      <ol>
+        <li>نسخه‌ی مخصوص سیستم‌عاملت را دانلود و نصب کن.</li>
+        <li data-os="win">در ویندوز، در صفحه‌ی گزینه‌ها تیک <b>Add to PATH</b> را هم بزن (معمولاً از قبل زده است).</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="step">
+    <div class="n">۳</div>
+    <div class="body">
+      <h2>نصب افزونه‌ی Python در VS Code</h2>
+      <a class="btn link-btn" href="https://marketplace.visualstudio.com/items?itemName=ms-python.python" target="_blank" rel="noopener">صفحه‌ی افزونه‌ی Python</a>
+      <ol>
+        <li>VS Code را باز کن.</li>
+        <li>از نوار سمت چپ روی آیکون <b>Extensions</b> (چهار مربع) بزن، یا <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>.</li>
+        <li>بنویس <code>Python</code> و افزونه‌ی ساخت <b>Microsoft</b> را <b>Install</b> کن.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="step">
+    <div class="n">۴</div>
+    <div class="body">
+      <h2>آزمایش: پایتون نصب شد؟</h2>
+      <ol>
+        <li>در VS Code از منوی <b>Terminal</b> گزینه‌ی <b>New Terminal</b> را بزن (یا <kbd>Ctrl</kbd>+<kbd>`</kbd>).</li>
+        <li>این دستور را تایپ کن و Enter بزن:</li>
+      </ol>
+      <pre class="code" data-os="win">python --version</pre>
+      <pre class="code" data-os="mac linux">python3 --version</pre>
+      <div class="ok">✅ اگر چیزی مثل <code>Python 3.13.0</code> دیدی، همه‌چیز درست است.</div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="step">
+    <div class="n">۵</div>
+    <div class="body">
+      <h2>اولین برنامه</h2>
+      <ol>
+        <li>روی دسکتاپ یک پوشه به اسم <code>python-class</code> بساز.</li>
+        <li>در VS Code از منوی <b>File</b> گزینه‌ی <b>Open Folder</b> را بزن و همین پوشه را باز کن.</li>
+        <li>یک فایل جدید به اسم <code>hello.py</code> بساز (حتماً با پسوند <code>.py</code>).</li>
+        <li>این را داخلش بنویس و ذخیره کن (<kbd>Ctrl</kbd>+<kbd>S</kbd>):</li>
+      </ol>
+      <pre class="code">print("سلام دنیا!")</pre>
+      <ol start="5">
+        <li>بالا سمت راست روی دکمه‌ی ▶ (<b>Run Python File</b>) بزن.</li>
+      </ol>
+      <div class="ok">✅ اگر پایین صفحه، در ترمینال، <code>سلام دنیا!</code> را دیدی، آماده‌ی کارگاهی! 🎉</div>
+    </div>
+  </div>
+
+  <h2>🛠 اگر به مشکل خوردی</h2>
+  <table>
+    <thead><tr><th>چه دیدی؟</th><th>چه کار کنی؟</th></tr></thead>
+    <tbody>
+      <tr><td><code>'python' is not recognized</code> یا <code>command not found</code></td><td>تیک PATH موقع نصب زده نشده. نصب‌کننده‌ی پایتون را دوباره اجرا کن، <b>Modify</b> بزن و تیک <b>Add Python to environment variables</b> را بزن. بعد VS Code را کامل ببند و دوباره باز کن. در مک از <code>python3</code> استفاده کن.</td></tr>
+      <tr><td>با تایپ <code>python</code>، <b>Microsoft Store</b> باز شد</td><td>ویندوز به‌جای پایتون واقعی، فروشگاه را باز می‌کند. در منوی Start بنویس <b>Manage app execution aliases</b> و دو گزینه‌ی <b>python.exe</b> و <b>python3.exe</b> را خاموش کن. یا به‌جای <code>python</code> بنویس <code>py</code>.</td></tr>
+      <tr><td>دکمه‌ی ▶ در VS Code نیست</td><td>افزونه‌ی Python (قدم ۳) نصب نشده، یا فایل پسوند <code>.py</code> ندارد.</td></tr>
+      <tr><td><b>Select Interpreter</b> یا «Python is not installed»</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> را بزن، بنویس <b>Python: Select Interpreter</b> و نسخه‌ی نصب‌شده را انتخاب کن.</td></tr>
+      <tr><td>متن فارسی در ترمینال به‌هم‌ریخته یا علامت سؤال است</td><td>عادی است و به کد تو ربطی ندارد. ترمینال ویندوز فارسی را خوب نشان نمی‌دهد. برای تمرین می‌توانی متن انگلیسی چاپ کنی.</td></tr>
+      <tr><td>دانلود خیلی کند است یا باز نمی‌شود</td><td>یک بار دیگر امتحان کن یا از ادیتور آنلاین پایین استفاده کن تا بعد از کلاس با هم درستش کنیم.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="fallback">
+    <h2>💻 نصب نشد؟ اشکالی ندارد</h2>
+    <p>با این ادیتور آنلاین، بدون نصب و در همین مرورگر، همراه کلاس کد بزن:</p>
+    <a class="btn btn-sun link-btn" href="playground.html">باز کردن ادیتور آنلاین</a>
+    <a class="btn link-btn" href="editor.html">ادیتور تمام‌صفحه (کد و خروجی کنار هم)</a>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var btns = document.querySelectorAll("[data-pick]");
+    function pick(os) {
+      document.body.className = "os-" + os;
+      btns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-pick") === os ? "true" : "false"); });
+    }
+    btns.forEach(function (b) { b.onclick = function () { pick(b.getAttribute("data-pick")); }; });
+    var ua = navigator.userAgent;
+    if (/Mac/i.test(ua) && !/iPhone|iPad/i.test(ua)) pick("mac");
+    else if (/Linux/i.test(ua) && !/Android/i.test(ua)) pick("linux");
+  })();
+</script>
+</body>
+</html>

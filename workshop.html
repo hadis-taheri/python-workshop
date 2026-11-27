@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>کارگاه پایتون</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="assets/style.css?v=023922">
+<link rel="stylesheet" href="assets/editor.css?v=023922">
+<link rel="stylesheet" href="assets/stepper.css?v=023922">
+<link rel="stylesheet" href="assets/workshop.css?v=023922">
+</head>
+<body>
+
+<header class="topbar">
+  <button class="btn btn-ghost" id="btn-menu" title="فهرست بخش‌ها">☰ سرفصل‌ها</button>
+  <div class="brand">🐍 کارگاه پایتون</div>
+  <div class="spacer"></div>
+  <span class="counter" id="counter"></span>
+  <button class="btn" id="btn-prev" title="مرحله‌ی قبل (→)">→ قبلی</button>
+  <button class="btn btn-primary" id="btn-next" title="مرحله‌ی بعد (← یا Space)">بعدی ←</button>
+  <button class="btn" id="btn-all" title="نمایش همه‌ی مرحله‌های این بخش">نمایش همه</button>
+  <div class="font-ctl">
+    <button class="btn btn-ghost" id="btn-font-down" title="کوچک‌تر">A−</button>
+    <button class="btn btn-ghost" id="btn-font-up" title="بزرگ‌تر">A+</button>
+  </div>
+  <button class="btn btn-sun" id="btn-doctor" title="باز کردن خطایاب">🩺 خطایاب</button>
+</header>
+
+<nav class="menu" id="menu" hidden></nav>
+
+<main class="stage" id="stage"></main>
+
+<aside class="doctor" id="doctor" aria-hidden="true">
+  <div class="doctor-head">
+    <h2>🩺 خطایاب</h2>
+    <button class="btn btn-ghost" id="btn-doctor-close" title="بستن (Esc)">✕</button>
+  </div>
+  <div class="doctor-body">
+    <label class="field">
+      <span>موضوع درس</span>
+      <select id="doc-section"></select>
+    </label>
+
+    <div class="field">
+      <span>۱. کد شاگرد را اینجا بچسبان و اجرا کن</span>
+      <div id="doc-runner"></div>
+    </div>
+
+    <details class="field" id="doc-err-wrap">
+      <summary>پیغام خطایی که شاگرد فرستاد (اختیاری)</summary>
+      <textarea id="doc-err" dir="ltr" rows="4" placeholder="Traceback (most recent call last): ..."></textarea>
+      <button class="btn" id="doc-err-explain">توضیح همین پیغام</button>
+    </details>
+
+    <div id="doc-explain" class="explain" hidden></div>
+
+    <div class="field">
+      <span>۲. اگر توضیح بیشتر یا کد درست خواستی</span>
+      <button class="btn btn-primary btn-wide" id="doc-copy">📋 کپی پرامپت برای Claude / ChatGPT</button>
+      <details class="prompt-preview">
+        <summary>دیدن متن پرامپت</summary>
+        <pre id="doc-prompt"></pre>
+      </details>
+    </div>
+
+    <button class="btn btn-ghost" id="doc-clear">پاک کردن همه</button>
+  </div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="assets/errors-fa.js?v=023922"></script>
+<script src="assets/runner.js?v=023922"></script>
+<script src="assets/stepper-py.js?v=023922"></script>
+<script src="assets/stepper.js?v=023922"></script>
+<script src="assets/editor.js?v=023922"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/runmode/runmode.min.js"></script>
+<script src="assets/lessons.js?v=023922"></script>
+<script src="assets/live.js?v=023922"></script>
+<script src="assets/explore.js?v=023922"></script>
+<script src="assets/practice.js?v=023922"></script>
+<script src="assets/concepts.js?v=023922"></script>
+<script src="assets/workshop.js?v=023922"></script>
+</body>
+</html>

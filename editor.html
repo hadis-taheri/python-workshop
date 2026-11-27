@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ادیتور پایتون</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="assets/style.css?v=023922">
+<link rel="stylesheet" href="assets/editor.css?v=023922">
+<link rel="stylesheet" href="assets/stepper.css?v=023922">
+<style>html, body { height: 100%; overflow: hidden; }</style>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="assets/errors-fa.js?v=023922"></script>
+<script src="assets/runner.js?v=023922"></script>
+<script src="assets/stepper-py.js?v=023922"></script>
+<script src="assets/stepper.js?v=023922"></script>
+<script src="assets/editor.js?v=023922"></script>
+<script>
+  (function () {
+    // code comes from the link (#code=...), else the last session, else a default
+    var code = null;
+    var m = location.hash.match(/code=([^&]+)/);
+    if (m) { try { code = EditorLink.decode(m[1]); } catch (e) {} }
+    if (code == null) code = editorSaved();
+    openEditor(code, { page: true });
+  })();
+</script>
+</body>
+</html>

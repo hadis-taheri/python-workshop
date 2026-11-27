@@ -1,0 +1,6 @@
+# kept on the instructor's laptop only, not published
+script/
+docs/
+.claude/
+start-workshop.bat
+_preview*
