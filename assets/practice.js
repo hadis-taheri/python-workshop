@@ -1,8 +1,8 @@
 /* Practice section: the optional examples («اگر وقت نبود، رد شو»), all "guess the output",
    interactive exercises, common-error blocks and the «این را از AI بپرسید» cards are taken
    out of lessons 1-10 and gathered here, grouped by lesson, in one section that comes after
-   lesson 10 and before the AI section. Lessons themselves keep only the explanation, the
-   concept cards and the plain examples.
+   lesson 10 and before the AI section. Lessons themselves keep only the opening analogy and
+   the concept cards.
    Must load after lessons.js, live.js and explore.js, and before workshop.js. */
 (function () {
   "use strict";
@@ -30,7 +30,10 @@
     if (typeof lesson.key !== "number") return;   // intro and ai keep their own blocks
     var key = lesson.key;
     var moved = lesson.blocks.filter(moves);
-    lesson.blocks = lesson.blocks.filter(function (b) { return !moves(b); });
+    // the lesson itself keeps only its opening analogy; the concept cards (added by workshop.js)
+    // carry the examples. The plain example blocks were removed on request and stay unused in lessons.js.
+    // Lesson 10's pip terminal stays: the pip card's emoji code needs the package it installs.
+    lesson.blocks = lesson.blocks.filter(function (b) { return b.t === "hook" || b.t === "pip"; });
     lesson.noExtras = true;                        // workshop.js: do not add live/explore blocks here
 
     var extra = EXTRA[key] || [];
