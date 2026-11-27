@@ -162,7 +162,6 @@
       var cBlocks = window.Concepts.blocks(key);
       var cAt = blocks[0] && blocks[0].t === "hook" ? 1 : 0;
       Array.prototype.splice.apply(blocks, [cAt, 0].concat(cBlocks));
-      blocks = blocks.concat(window.Concepts.summary(key));   // «جمع‌بندی این بخش» closes the lesson
     }
     steps = blocks.map(buildStep);
     steps.forEach(function (st) { stage.appendChild(st); });
