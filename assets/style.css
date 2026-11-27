@@ -301,3 +301,13 @@ html { overflow-y: scroll; }
 ::-webkit-scrollbar-thumb { background: #9b9483; border-radius: 9px; border: 4px solid #ece6d8; min-height: 48px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 ::-webkit-scrollbar-thumb:active { background: var(--accent-hover); }
+
+/* in-page box for input() answers (replaces the browser prompt) */
+.ask-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(20, 20, 18, .35); display: grid; place-items: center; padding: 16px; }
+.ask-box { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-top: 5px solid var(--accent); border-radius: 10px; padding: 1em 1.2em; width: min(100%, 480px); box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+.ask-box h3 { margin: 0 0 .6em; font-size: 1.1em; color: var(--accent-strong); }
+.ask-box label { display: block; margin-bottom: .7em; }
+.ask-box label span { display: block; margin-bottom: .25em; }
+.ask-box input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.1em; padding: .4em .6em; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+.ask-box input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ask-actions { display: flex; gap: .5em; flex-wrap: wrap; margin-top: .4em; }

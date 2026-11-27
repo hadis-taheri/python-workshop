@@ -338,7 +338,7 @@
     // record the run, then show the first step
     render();
     setTimeout(() => {
-      window.Py.ready().then((py) => {
+      window.Py.ready().then((py) => (window.askInputs ? window.askInputs(ex.code) : Promise.resolve()).then(() => py)).then((py) => {
         if (!tracerReady) { py.runPython(window.STEP_TRACER_PY); tracerReady = true; }
         const fn = py.globals.get("_ws_trace");
         const json = fn(ex.code);

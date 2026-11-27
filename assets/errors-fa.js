@@ -239,6 +239,15 @@
 
     // ---------- ValueError ----------
     {
+      // empty answer: the student pressed OK (or Cancel) on input() without typing
+      type: "ValueError", msg: /invalid literal for int\(\) with base 10: '\s*'$/,
+      title: "تبدیل متن به عدد ممکن نشد",
+      short: "متن خالی است؛ چیزی تایپ نشده، پس int() چیزی برای تبدیل ندارد.",
+      why: "معمولاً در پنجره‌ی input چیزی ننوشته‌ای و تأیید یا Cancel را زده‌ای.",
+      fix: "دوباره اجرا کن و این بار یک عدد صحیح، مثلاً 2، تایپ کن.",
+      example: "",
+    },
+    {
       type: "ValueError", msg: /invalid literal for int\(\) with base 10: '(.*)'/,
       title: "تبدیل متن به عدد ممکن نشد",
       short: "متنِ «$1» عدد صحیح نیست، پس int() نمی‌تواند تبدیلش کند.",

@@ -21,7 +21,7 @@
     "def _ws_input(prompt=''):",
     "    prompt = str(prompt)",
     "    print(prompt, end='')",
-    "    s = js.window.prompt(prompt if prompt.strip() else 'input():')",
+    "    s = js.window.wsTakeInput(prompt)",
     "    if s is None:",
     "        s = ''",
     "    print(s)",
@@ -123,11 +123,78 @@
     return pyPromise;
   }
 
+  // ---- input(): answers are asked in-page BEFORE the run (a browser prompt can be blocked,
+  // or unsupported in embedded browsers), then handed to Python one by one.
+  var inputQueue = [];
+  window.wsTakeInput = function (promptText) {
+    if (inputQueue.length) return inputQueue.shift();
+    // more input() calls than answers (e.g. inside a loop): fall back to the browser prompt
+    try {
+      var s = window.prompt(promptText && promptText.trim() ? promptText : "input():");
+      return s == null ? "" : s;
+    } catch (e) { return ""; }
+  };
+
+  // prompt texts of the input() calls in the code, in order ("" when not a plain literal)
+  function findInputs(code) {
+    var out = [];
+    code.split("\n").forEach(function (line) {
+      if (/^\s*#/.test(line)) return;
+      var re = /\binput\s*\(\s*(?:f?(["'])((?:\.|(?!\1).)*)\1)?/g, m;
+      while ((m = re.exec(line))) out.push(m[2] || "");
+    });
+    return out;
+  }
+
+  function askInputs(code) {
+    var prompts = findInputs(code || "");
+    inputQueue = [];
+    if (!prompts.length) return Promise.resolve();
+    return new Promise(function (resolve) {
+      var ov = document.createElement("div");
+      ov.className = "ask-overlay";
+      ov.innerHTML =
+        '<form class="ask-box" role="dialog" aria-modal="true" aria-label="ورودی برنامه">' +
+          "<h3>🐍 برنامه از تو می‌پرسد</h3>" +
+          prompts.map(function (p, i) {
+            return '<label><span>' + esc(p.trim() || "ورودی " + (i + 1)) + "</span>" +
+              '<input type="text" dir="auto" autocomplete="off" spellcheck="false"></label>';
+          }).join("") +
+          '<div class="ask-actions"><button type="submit" class="btn btn-primary">تأیید و اجرا</button>' +
+          '<button type="button" class="btn ask-cancel">لغو</button></div>' +
+        "</form>";
+      document.body.appendChild(ov);
+      var inputs = ov.querySelectorAll("input");
+      function done(values) {
+        ov.remove();
+        inputQueue = values;
+        resolve();
+      }
+      ov.querySelector("form").onsubmit = function (e) {
+        e.preventDefault();
+        done(Array.prototype.map.call(inputs, function (x) { return x.value; }));
+      };
+      // cancel behaves like cancelling a browser prompt: empty answers
+      ov.querySelector(".ask-cancel").onclick = function () { done(prompts.map(function () { return ""; })); };
+      ov.addEventListener("keydown", function (e) {
+        e.stopPropagation();   // keep the page / editor / stepper shortcuts out of this box
+        if (e.key === "Escape") { e.preventDefault(); ov.querySelector(".ask-cancel").click(); }
+        else if (e.key === "Enter" && e.target.tagName === "INPUT") {
+          var i = Array.prototype.indexOf.call(inputs, e.target);
+          if (i < inputs.length - 1) { e.preventDefault(); inputs[i + 1].focus(); }
+        }
+      });
+      setTimeout(function () { inputs[0].focus(); }, 0);
+    });
+  }
+  window.askInputs = askInputs;
+
   function run(code) {
-    return ensurePy().then(function (py) {
+    return askInputs(code).then(ensurePy).then(function (py) {
       var fn = py.globals.get("_ws_run");
       var json = fn(code);
       fn.destroy();
+      inputQueue = [];
       return JSON.parse(json);
     });
   }
