@@ -534,3 +534,7 @@ details.field[open] { gap: .5em; }
 /* practice section: one heading per lesson */
 .sub-head { margin: 1.6em 0 .2em; padding-bottom: .3em; border-bottom: 2px solid var(--accent); }
 .sub-head h2 { margin: 0; font-size: 1.35em; color: var(--accent-strong); }
+
+/* English name of a concept, under its title */
+.concept .c-en { margin: -.2em 0 .6em; color: var(--ink-2); font-size: .92em; }
+.concept .c-en span { font-family: "Source Sans 3", system-ui, sans-serif; font-weight: 600; color: var(--accent-strong); unicode-bidi: isolate; }

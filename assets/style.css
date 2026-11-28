@@ -311,3 +311,6 @@ html { overflow-y: scroll; }
 .ask-box input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.1em; padding: .4em .6em; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
 .ask-box input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ask-actions { display: flex; gap: .5em; flex-wrap: wrap; margin-top: .4em; }
+
+/* each string literal is its own bidi unit, so ["پیتزا", "پاستا", "سالاد"] keeps its order */
+.cm-string, .st-overlay .s, .bidi { unicode-bidi: isolate; }

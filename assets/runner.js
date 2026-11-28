@@ -246,14 +246,24 @@
     });
   }
 
+  // Several Persian strings on one left-to-right line ("['پیتزا', 'پاستا']") get merged by the
+  // browser into one right-to-left run and shown in reverse order. Wrapping each quoted Persian
+  // text in its own isolated span keeps the items where they really are. Input: escaped HTML text.
+  function bidiIso(html) {
+    return String(html).replace(/(&quot;|"|')((?:(?!&quot;|"|')[^\n<])*)\1/g, function (all, q, inner) {
+      return /[\u0600-\u06FF]/.test(inner) ? '<span class="bidi">' + all + "</span>" : all;
+    });
+  }
+  window.bidiIso = bidiIso;
+
   function renderResult(outEl, r) {
     var html = '<span class="out-label">خروجی:</span>';
     var MAX_CHARS = 3000, MAX_LINES = 30;
     var outLines = r.stdout ? r.stdout.split("\n") : [];
     if (r.stdout && (r.stdout.length > MAX_CHARS || outLines.length > MAX_LINES + 1)) {
       var cut = outLines.slice(0, MAX_LINES).join("\n").slice(0, MAX_CHARS);
-      html += esc(cut) + '\n<span class="dim">… (بقیه‌ی خروجی نشان داده نشد)</span>\n';
-    } else if (r.stdout) html += esc(r.stdout);
+      html += bidiIso(esc(cut)) + '\n<span class="dim">… (بقیه‌ی خروجی نشان داده نشد)</span>\n';
+    } else if (r.stdout) html += bidiIso(esc(r.stdout));
     else if (r.ok) html += '<span class="dim">(این کد چیزی چاپ نکرد)</span>';
     if (!r.ok) {
       if (r.stdout && !/\n$/.test(r.stdout)) html += "\n";

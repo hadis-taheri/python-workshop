@@ -10,6 +10,8 @@
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const fa = (n) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+  // keeps several Persian strings on one line in their real order (see bidiIso in runner.js)
+  const iso = (h) => (window.bidiIso ? window.bidiIso(h) : h);
 
   // ---------- tiny Python highlighter (enough for teaching snippets)
   const TOKEN = /(#.*$)|(f?"(?:[^"\\]|\\.)*"|f?'(?:[^'\\]|\\.)*')|\b(\d+(?:\.\d+)?)\b|\b(def|return|if|elif|else|for|while|in|import|from|True|False|None|and|or|not|try|except|finally|break|continue)\b/g;
@@ -40,7 +42,7 @@
       default: return v.r || "";
     }
   }
-  const val = (v) => '<span class="v-' + v.t + '">' + esc(txt(v)) + "</span>";
+  const val = (v) => '<span class="v-' + v.t + '">' + iso(esc(txt(v))) + "</span>";
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   function jar(name, v, old) {
@@ -69,7 +71,7 @@
     return '<div class="jar ' + state + '"><span class="name">' + esc(name) + "</span>" +
       '<div class="body">' + val(v) + "</div>" +
       '<span class="kind">' + (KIND[v.t] || "") + "</span>" +
-      '<span class="was">' + (state === "changed" ? esc(txt(old)) : "") + "</span></div>";
+      '<span class="was">' + (state === "changed" ? iso(esc(txt(old))) : "") + "</span></div>";
   }
 
   // ---------- narration in plain Persian
@@ -78,7 +80,7 @@
     const prev = i > 0 ? ex.steps[i - 1] : { stack: [], out: "" };
     const src = ex.code.split("\n")[step.line - 1].trim();
     const say = [];
-    const cv = (v) => "<code>" + esc(txt(v)) + "</code>";
+    const cv = (v) => "<code>" + iso(esc(txt(v))) + "</code>";
 
     // variable changes, frame by frame
     const changes = [];
@@ -135,7 +137,7 @@
     const fr = step.stack[step.stack.length - 1];
     const ins = fr.vars.filter((x) => x.val.t !== "func");
     say.push("تابع <code>" + esc(fr.fn) + "</code> صدا زده شد. یک <b>ایستگاه کاری</b> جدا برایش باز شد" + (ins.length
-      ? " و ورودی‌ها در ظرف‌های خودش ریخته شدند: " + ins.map((x) => "<code>" + esc(x.name) + " = " + esc(txt(x.val)) + "</code>").join("، ") + "."
+      ? " و ورودی‌ها در ظرف‌های خودش ریخته شدند: " + ins.map((x) => "<code>" + esc(x.name) + " = " + iso(esc(txt(x.val))) + "</code>").join("، ") + "."
       : "؛ این تابع ورودی ندارد."));
     } else {
       if (changes.length) say.push(changeText());
@@ -265,7 +267,7 @@
       const out = step ? step.out : "";
       const old = prev.out || "";
       let html = out
-        ? esc(out.slice(0, old.length)) + (out.length > old.length ? '<span class="new">' + esc(out.slice(old.length)) + "</span>" : "")
+        ? iso(esc(out.slice(0, old.length))) + (out.length > old.length ? '<span class="new">' + iso(esc(out.slice(old.length))) + "</span>" : "")
         : '<span class="empty">هنوز چیزی بیرون نیامده.</span>';
       if (step && step.error) html += (out ? "" : "\n") + '<span class="oerr">' + esc(step.error.type + ": " + step.error.msg) + "</span>";
       q(".st-out").innerHTML = html;
