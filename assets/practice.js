@@ -17,6 +17,11 @@
     return b.optional || b.t === "predict" || b.t === "errors" || b.t === "prompt" || isOperatorTip(b);
   }
 
+  // interactive exercises that stay in the practice section (by title)
+  var STAY_IN_PRACTICE = {
+    8: ["دُنگ صورت‌حساب با try/except، خط‌به‌خط", "دُنگ صورت‌حساب"],
+  };
+
   function fa(n) { return String(n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); }
 
   var blocks = [{
@@ -36,15 +41,25 @@
     lesson.blocks = lesson.blocks.filter(function (b) { return b.t === "hook" || b.t === "pip"; });
     lesson.noExtras = true;                        // workshop.js: do not add live/explore blocks here
 
+    // interactive exercises (click-to-learn lines/tiles and the live code block) are shown again
+    // at the end of the lesson; the quizzes stay in the practice section. A few stay in practice
+    // because they use cards that only live there (lesson 8's try/except bill-splitting).
     var extra = EXTRA[key] || [];
+    var stays = STAY_IN_PRACTICE[key] || [];
+    function inLesson(b) { return stays.indexOf(b.t === "live" ? b.spec.title : b.title) < 0; }
+    var interactive = extra.filter(function (b) { return b.t !== "quiz"; });
+    if (LIVE[key]) interactive.push({ t: "live", spec: LIVE[key] });
+    lesson.blocks = lesson.blocks.concat(interactive.filter(inLesson));
+    var leftover = interactive.filter(function (b) { return !inLesson(b); });
+
     var group = [];
     if (window.Concepts && window.Concepts.practiceBlocks) {                           // extra concept cards
       group = group.concat(window.Concepts.practiceBlocks(key));
     }
     moved.forEach(function (b) { if (b.optional) group.push(b); });                  // more examples
-    extra.forEach(function (b) { if (b.t !== "quiz") group.push(b); });              // lines / tiles
+    leftover.forEach(function (b) { if (b.t !== "live") group.push(b); });           // lines / tiles kept here
     moved.forEach(function (b) { if (b.t === "predict" || isOperatorTip(b)) group.push(b); });  // guess (+ its tip)
-    if (LIVE[key]) group.push({ t: "live", spec: LIVE[key] });
+    leftover.forEach(function (b) { if (b.t === "live") group.push(b); });           // live code kept here
     extra.forEach(function (b) { if (b.t === "quiz") group.push(b); });              // right or wrong?
     moved.forEach(function (b) { if (b.t === "errors") group.push(b); });            // common errors
     moved.forEach(function (b) { if (b.t === "prompt") group.push(b); });            // ask AI
