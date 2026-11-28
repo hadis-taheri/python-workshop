@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Kitchen</title>
+<!-- Warm the browser cache with Pyodide while the lobby runs, so workshop.html starts Python faster. -->
+<link rel="prefetch" href="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js">
+<link rel="prefetch" href="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.asm.js">
+<link rel="prefetch" href="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.asm.wasm" crossorigin="anonymous">
+<link rel="prefetch" href="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/python_stdlib.zip" crossorigin="anonymous">
+<link rel="prefetch" href="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide-lock.json" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=VT323&family=Vazirmatn:wght@400;600;800&display=swap">
+<style>
+/* Layout: a one-screen arcade cabinet. HUD bar on top, one centered scene at a time,
+   pixel-block wipe between three scenes. A single dark "space" look, chosen on purpose. */
+:root{
+  --space-0:#0a0922;
+  --space-1:#1b1550;
+  --space-2:#3c1d70;
+  --ink:#f4f2ff;
+  --ink-dim:#bdb6e2;
+  --line:#ecebff;
+  --panel:#130f36;
+  --panel-edge:#7466d6;
+  --sky:#1ea8f6;
+  --sky-hi:#47bcff;
+  --sky-lo:#0e78bd;
+  --sky-deep:#08497a;
+  --leaf:#93dd4e;
+  --leaf-lo:#5ea92c;
+  --gold:#ffd23f;
+  --boss:#ff5d6c;
+  --shadow-ink:#8a86a9;
+  --bubble:#fffdf5;
+  --bubble-ink:#1a1233;
+  --f-pixel:"Pixelify Sans","Courier New",monospace;
+  --f-text:"Vazirmatn",Tahoma,"Segoe UI",sans-serif;
+  --f-term:"VT323","Vazirmatn",ui-monospace,monospace;
+  --s:5;
+  color-scheme:dark;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{
+  margin:0;
+  background-color:var(--space-0);
+  background-image:linear-gradient(180deg,var(--space-0) 0%,var(--space-1) 50%,var(--space-2) 100%);
+  color:var(--ink);font-family:var(--f-text);overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+#stars,#fx,#wipe{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#stars,#fx{image-rendering:pixelated}
+#stars{z-index:0}#fx{z-index:5}#wipe{z-index:30}
+
+.game{
+  position:relative;z-index:1;height:100%;box-sizing:border-box;
+  display:flex;flex-direction:column;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px 8px;
+}
+.game.shake{animation:shake .35s steps(6)}
+@keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-2px)}}
+
+/* ---------- HUD ---------- */
+.hud{display:flex;align-items:center;gap:clamp(12px,6vw,96px);width:100%;max-width:1180px;margin:0 auto;direction:ltr;flex:none}
+.px-btn{
+  font:500 17px/1 var(--f-pixel);color:var(--ink);
+  background:rgba(10,8,34,.55);border:0;padding:10px 14px;margin:3px;
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap;
+  box-shadow:0 -3px 0 0 var(--line),0 3px 0 0 var(--line),-3px 0 0 0 var(--line),3px 0 0 0 var(--line);
+  transition:transform .08s steps(2),background .15s;
+}
+.px-btn:hover{background:rgba(255,255,255,.12);transform:translateY(-2px)}
+.px-btn:active{transform:translateY(1px)}
+.px-btn svg{width:18px;height:18px;shape-rendering:crispEdges;fill:currentColor;flex:none}
+.px-btn.small{font-size:14px;padding:8px 12px}
+.bar{flex:1;min-width:60px;height:10px;border-radius:8px;background:#2b2858;box-shadow:inset 0 0 0 2px #4b4785;overflow:hidden}
+.bar i{display:block;height:100%;width:15%;background:var(--leaf);box-shadow:inset 0 -3px 0 var(--leaf-lo);border-radius:8px;transition:width .7s steps(10)}
+button:focus-visible{outline:3px dashed var(--gold);outline-offset:5px}
+
+/* ---------- scenes ---------- */
+.stage{flex:1;min-height:0;position:relative}
+.scene{
+  position:absolute;inset:0;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding-block:8px 18px;
+}
+/* every scene's content sits in .fit; script scales it down whenever it would not fit, so nothing ever scrolls */
+.fit{display:flex;flex-direction:column;align-items:center;width:100%;flex:none;transform-origin:50% 50%}
+.dialog-slot{display:contents}
+.kicker{font:400 clamp(22px,3.4vw,34px)/1.1 var(--f-pixel);color:#e9e7f6;text-shadow:3px 3px 0 #5f5b85;margin:0 0 8px;letter-spacing:1px;direction:ltr}
+.mega{font:700 clamp(36px,8.4vw,84px)/1 var(--f-pixel);color:#f6f5fc;text-shadow:5px 6px 0 var(--shadow-ink);margin:0;letter-spacing:2px;direction:ltr;text-wrap:balance}
+.mega.mid{font-size:clamp(30px,5.6vw,54px);text-shadow:4px 5px 0 var(--shadow-ink)}
+.sub{font-size:clamp(14px,1.7vw,17px);color:#dcd8f2;margin:18px 0 0;max-width:48ch;line-height:1.85;direction:rtl}
+.sub bdi,.dlg-text bdi.kw{font-family:var(--f-pixel);color:var(--gold)}
+.drop{animation:drop .55s steps(5) both}
+.drop.d2{animation-delay:.12s}.drop.d3{animation-delay:.24s}
+@keyframes drop{from{transform:translateY(-26px)}to{transform:none}}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- characters ---------- */
+.char{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;color:inherit}
+.char:focus-visible{outline-offset:2px}
+.jumpbox{display:block}
+.char img{display:block;image-rendering:pixelated;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.char .shadow{position:absolute;left:50%;bottom:calc(var(--s)*-1.5px);width:calc(var(--s)*11px);height:calc(var(--s)*2px);margin-left:calc(var(--s)*-5.5px);background:rgba(4,2,20,.5);z-index:-1}
+.jumpbox.jump{animation:jump .5s steps(8)}
+@keyframes jump{0%{transform:none}35%,55%{transform:translateY(calc(var(--s)*-7px))}100%{transform:none}}
+.jumpbox.pop{animation:pop .7s steps(7) both}
+@keyframes pop{0%{transform:translateY(calc(var(--s)*14px)) scaleY(.4);opacity:0}55%{transform:translateY(calc(var(--s)*-4px)) scaleY(1.1);opacity:1}100%{transform:none;opacity:1}}
+
+.party{position:relative;flex:none;width:calc(var(--s)*64px);height:calc(var(--s)*44px);margin:clamp(14px,3.2vh,32px) 0 clamp(16px,3.4vh,30px)}
+.party .c-chef{left:calc(var(--s)*4px);top:calc(var(--s)*2px)}
+.party .c-bot{right:calc(var(--s)*4px);top:0}
+.party .c-snake{left:50%;top:calc(var(--s)*22px);margin-left:calc(var(--s)*-8px);z-index:2}
+.c-bot .shadow{bottom:calc(var(--s)*-5px);width:calc(var(--s)*7px);margin-left:calc(var(--s)*-3.5px);opacity:.7}
+
+/* speech bubble */
+.bubble{
+  position:absolute;z-index:6;width:max-content;max-width:min(250px,78vw);box-sizing:border-box;
+  background:var(--bubble);color:var(--bubble-ink);font-size:14.5px;line-height:1.75;
+  padding:8px 12px;text-align:right;direction:rtl;pointer-events:none;
+  box-shadow:0 -3px 0 0 var(--bubble-ink),0 3px 0 0 var(--bubble-ink),-3px 0 0 0 var(--bubble-ink),3px 0 0 0 var(--bubble-ink),0 9px 0 0 rgba(0,0,0,.28);
+}
+.bubble.show{animation:bpop .24s steps(3)}
+@keyframes bpop{from{transform:var(--bt,translateX(0)) scale(.6)}to{transform:var(--bt,translateX(0)) scale(1)}}
+.bubble code{font-family:var(--f-term);font-size:17px;background:#ece8ff;padding:0 4px;direction:ltr}
+.bubble::before,.bubble::after{content:"";position:absolute;background:var(--bubble-ink)}
+.bubble.tail-l::before{left:-11px;top:14px;width:6px;height:6px}
+.bubble.tail-l::after{left:-19px;top:22px;width:4px;height:4px}
+.bubble.tail-r::before{right:-11px;top:14px;width:6px;height:6px}
+.bubble.tail-r::after{right:-19px;top:22px;width:4px;height:4px}
+.bubble.tail-u::before{top:-11px;left:var(--tx,50%);width:6px;height:6px;margin-left:-3px}
+.bubble.tail-u::after{top:-19px;left:var(--tx,50%);width:4px;height:4px;margin-left:-2px}
+
+/* call to action */
+.cta{
+  font:600 20px/1 var(--f-pixel);color:#fff;letter-spacing:.5px;
+  background:var(--sky);border:0;border-radius:3px;min-width:184px;padding:13px 28px 15px;cursor:pointer;flex:none;
+  box-shadow:inset 0 -4px 0 var(--sky-lo),0 4px 0 var(--sky-deep),0 10px 0 rgba(0,0,0,.22);
+  text-shadow:0 2px 0 rgba(0,0,0,.25);
+  transition:transform .08s steps(2),box-shadow .08s steps(2),background .12s;
+}
+.cta:hover{background:var(--sky-hi);transform:translateY(-2px);box-shadow:inset 0 -4px 0 var(--sky-lo),0 6px 0 var(--sky-deep),0 12px 0 rgba(0,0,0,.22)}
+.cta:active{transform:translateY(4px);box-shadow:inset 0 -2px 0 var(--sky-lo),0 0 0 var(--sky-deep),0 4px 0 rgba(0,0,0,.22)}
+.cta.pulse{animation:pulse 1s steps(2) infinite}
+@keyframes pulse{50%{background:var(--sky-hi)}}
+.cta.big{font-size:28px;padding:18px 44px 20px;min-width:240px}
+a.cta{display:inline-block;text-decoration:none;box-sizing:border-box}
+.level-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;direction:ltr}
+.level-actions .cta{min-width:0}
+.go-hint{font:13px var(--f-pixel);color:var(--ink-dim);direction:ltr}
+
+/* lobby countdown */
+.lobby{margin-top:18px;display:flex;align-items:center;gap:10px;font:500 15px/1 var(--f-pixel);color:var(--ink-dim);direction:ltr;letter-spacing:1px}
+.lobby .dot{width:8px;height:8px;background:var(--leaf);animation:blink 1s steps(1) infinite}
+.lobby .t{color:var(--gold);font-size:21px;min-width:4.4ch;text-align:left;font-variant-numeric:tabular-nums}
+.lobby.done .t{animation:blink .6s steps(1) infinite;min-width:0}
+.lobby.done .lbl{display:none}
+.mini{font:600 15px/1 var(--f-pixel);color:var(--ink);background:transparent;border:0;width:26px;height:26px;cursor:pointer;opacity:.3;box-shadow:inset 0 0 0 2px #5a5590;transition:opacity .15s}
+.lobby:hover .mini,.mini:focus-visible{opacity:1}
+
+/* ---------- mission ---------- */
+.panel{
+  background:rgba(16,12,48,.9);
+  box-shadow:0 -4px 0 0 var(--panel-edge),0 4px 0 0 var(--panel-edge),-4px 0 0 0 var(--panel-edge),4px 0 0 0 var(--panel-edge),0 12px 0 0 rgba(0,0,0,.3);
+}
+.quest{width:min(900px,calc(100% - 8px));min-width:680px;box-sizing:border-box;margin-top:18px;padding:12px 16px 14px;flex:none}
+.quest-head{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;direction:rtl}
+.tag{font:600 15px/1 var(--f-pixel);color:var(--gold);letter-spacing:1px;direction:ltr}
+.quest-head .note{font-size:14px;color:var(--ink-dim)}
+.map-scroll{margin-top:4px}
+.map{position:relative;height:136px;min-width:640px}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.map .lit-path{clip-path:inset(0 0 0 100%);transition:clip-path 1.6s steps(12)}
+.map.open .lit-path{clip-path:inset(0 0 0 0)}
+.node{
+  position:absolute;min-width:46px;height:38px;padding:0 7px;box-sizing:border-box;transform:translate(-50%,-50%);
+  font:600 13px/1 var(--f-pixel);color:#8d86c0;background:#1f1953;border:0;cursor:pointer;direction:ltr;
+  display:grid;place-items:center;
+  box-shadow:0 -3px 0 0 #3b3380,0 3px 0 0 #3b3380,-3px 0 0 0 #3b3380,3px 0 0 0 #3b3380,0 7px 0 0 rgba(0,0,0,.35);
+}
+.node small{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:11px;color:#6f68a6;white-space:nowrap}
+.node.lit{color:#fff;background:#2c2380;box-shadow:0 -3px 0 0 var(--leaf),0 3px 0 0 var(--leaf),-3px 0 0 0 var(--leaf),3px 0 0 0 var(--leaf),0 7px 0 0 rgba(0,0,0,.35)}
+.node.lit small{color:var(--leaf)}
+.node.boss{min-width:56px;height:46px}
+.node.boss img{width:24px;height:24px;image-rendering:pixelated;opacity:.45}
+.node.boss.lit{background:#4a1630;box-shadow:0 -3px 0 0 var(--boss),0 3px 0 0 var(--boss),-3px 0 0 0 var(--boss),3px 0 0 0 var(--boss),0 7px 0 0 rgba(0,0,0,.35)}
+.node.boss.lit img{opacity:1}
+.node.boss.lit small{color:var(--boss)}
+.node.now{animation:nodeblink .8s steps(1) infinite}
+@keyframes nodeblink{50%{background:#4a3fc0}}
+.node.ping{animation:ping .3s steps(3)}
+@keyframes ping{50%{transform:translate(-50%,-50%) scale(1.22)}}
+.map .char{pointer-events:none;transform:none}
+.map-chef-wrap{position:absolute;transform:translate(-50%,-100%);z-index:2;pointer-events:none}
+.map-chef-wrap .char{position:relative}
+.map-cap{min-height:1.8em;margin:2px 0 0;font-size:15px;color:#e6e2ff;direction:rtl}
+.map-cap bdi{font-family:var(--f-pixel);color:var(--leaf)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px;width:min(900px,calc(100% - 8px));min-width:640px;direction:rtl;flex:none}
+.rule{
+  display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;
+  background:rgba(16,12,48,.9);padding:22px 18px 20px;font-size:clamp(16px,1.8vw,19px);line-height:1.8;
+  box-shadow:0 -4px 0 0 #3b3380,0 4px 0 0 #3b3380,-4px 0 0 0 #3b3380,4px 0 0 0 #3b3380,0 10px 0 0 rgba(0,0,0,.3);
+  opacity:.32;filter:grayscale(1);transition:opacity .3s steps(3),filter .3s steps(3),box-shadow .3s steps(3);
+}
+.rule.on{opacity:1;filter:none;box-shadow:0 -4px 0 0 var(--gold),0 4px 0 0 var(--gold),-4px 0 0 0 var(--gold),4px 0 0 0 var(--gold),0 10px 0 0 rgba(0,0,0,.3)}
+.rule.on img{animation:jump .5s steps(8)}
+.rule img{width:auto;height:54px;image-rendering:pixelated;flex:none;--s:1.2}
+
+.dialog{width:min(900px,calc(100% - 8px));box-sizing:border-box;margin-top:24px;display:flex;gap:14px;align-items:center;padding:12px 14px;cursor:pointer;text-align:right;direction:rtl;position:relative;flex:none}
+.portrait{flex:none;width:72px;height:80px;background:#2a2270;display:grid;place-items:end center;overflow:hidden;box-shadow:inset 0 0 0 3px #4b41a8;position:relative}
+.portrait .char{position:relative;cursor:default;margin-bottom:4px}
+.dlg-body{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column}
+.dlg-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 0 4px}
+.dlg-name{font:600 15px/1 var(--f-pixel);color:var(--gold);letter-spacing:1px;direction:ltr}
+.dlg-step{font:13px/1 var(--f-pixel);color:var(--ink-dim);direction:ltr}
+.dlg-text{margin:0;font-size:clamp(15px,1.7vw,17px);line-height:1.9;min-height:3.8em}
+.dlg-next{font:14px/1 var(--f-pixel);color:var(--gold);animation:blink .7s steps(1) infinite;align-self:flex-end;margin-top:auto}
+.dialog .cta{min-width:150px;font-size:18px}
+
+/* ---------- start ---------- */
+.lineup{display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--s)*7px);margin-top:clamp(18px,4vh,34px);flex:none}
+.lineup .char{position:relative}
+.ground{
+  width:calc(var(--s)*76px);max-width:100%;height:calc(var(--s)*3px);flex:none;
+  background:repeating-linear-gradient(90deg,#5b3fa0 0 calc(var(--s)*4px),#4a3290 calc(var(--s)*4px) calc(var(--s)*8px));
+  box-shadow:0 calc(var(--s)*1px) 0 #2d1d63,0 calc(var(--s)*-1px) 0 #7a5cc4;
+  margin:calc(var(--s)*1.5px) 0 28px;
+}
+.count{position:fixed;inset:0;z-index:12;display:grid;place-items:center;pointer-events:none;background:rgba(6,4,24,.45)}
+.count span{font:700 clamp(90px,22vw,200px)/1 var(--f-pixel);color:var(--gold);text-shadow:8px 9px 0 #a2581c;animation:zoom .7s steps(5)}
+@keyframes zoom{0%{transform:scale(2.2);opacity:0}40%{transform:scale(1);opacity:1}100%{transform:scale(.92)}}
+.level{width:min(580px,calc(100% - 8px));box-sizing:border-box;padding:14px 18px 16px;text-align:right;direction:rtl;flex:none;animation:drop .4s steps(4) both}
+.level-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tag.dim{color:var(--ink-dim)}
+.term{background:#07061a;padding:12px 14px;font:25px/1.3 var(--f-term);color:#d9d4ff;text-align:left;direction:ltr;box-shadow:inset 0 0 0 2px #2b2560;margin:12px 0}
+.term .pr{color:#7f78c4}.term .fn{color:#7fd0ff}.term .str{color:var(--leaf)}.term .out{color:#fff}
+.caret{display:inline-block;width:11px;height:20px;background:#d9d4ff;vertical-align:-2px;margin-left:2px;animation:blink .8s steps(1) infinite}
+.level-note{margin:0 0 12px;font-size:15.5px;line-height:1.9}
+.level-note code{font-family:var(--f-term);font-size:19px;color:var(--leaf)}
+
+.keys{flex:none;margin:4px 0 0;text-align:center;font-size:12.5px;color:var(--ink-dim);opacity:.7;direction:rtl}
+.keys kbd{font:12px var(--f-pixel);color:var(--ink);padding:1px 6px;box-shadow:inset 0 0 0 1px #6d66a8;margin:0 4px 0 2px}
+.keys span{margin:0 8px;white-space:nowrap}
+
+@media (max-width:900px){.bubble{max-width:190px;font-size:13.5px}}
+@media (max-width:700px){.party{margin-bottom:110px}.bubble{max-width:min(250px,78vw)}}
+@media (max-height:720px){
+  .kicker{font-size:clamp(18px,3.4vh,26px);margin-bottom:4px}
+  .mega{font-size:clamp(32px,9vh,64px)}
+  .mega.mid{font-size:clamp(26px,6.5vh,44px)}
+  .sub{margin-top:10px}
+  .party{margin-block:10px 14px}
+  .lobby{margin-top:10px}
+  .quest{margin-top:10px;padding-block:8px 10px}
+  .map{height:118px}
+  .rules{margin-top:16px}
+  .rule{padding-block:14px}
+  .dialog{margin-top:16px;padding-block:8px}
+  .dlg-text{min-height:3.6em;line-height:1.8}
+  .lineup{margin-top:12px}
+  .ground{margin-bottom:16px}
+  .level{padding-block:10px 12px}
+  .term{margin:8px 0}
+}
+@media (max-width:720px){.dialog{flex-wrap:wrap}.dialog .cta{width:100%}}
+@media (max-width:560px){.hud{gap:10px}.px-btn{font-size:14px;padding:8px 9px}#autoLbl,#soundLbl{display:none}}
+@media (hover:none){.keys{display:none}.mini{opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div class="game" id="game">
+  <header class="hud">
+    <button class="px-btn" id="exitBtn" title="رد شدن از معرفی و رفتن مستقیم به صفحه‌ی کارگاه">
+      <svg viewBox="0 0 8 8" aria-hidden="true"><rect x="4" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="2"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/></svg>
+      Exit
+    </button>
+    <div class="bar" role="progressbar" aria-label="پیشرفت" aria-valuemin="0" aria-valuemax="100"><i id="bar"></i></div>
+    <button class="px-btn" id="autoBtn" aria-pressed="true" title="پخش خودکار مرحله‌ها (P)">
+      <svg viewBox="0 0 8 8" aria-hidden="true"><g id="icoStop"><rect x="1" y="1" width="6" height="6"/></g><g id="icoPlay" hidden><rect x="2" y="1" width="1" height="6"/><rect x="3" y="2" width="1" height="4"/><rect x="4" y="2" width="1" height="4"/><rect x="5" y="3" width="1" height="2"/><rect x="6" y="3" width="1" height="2"/></g></svg>
+      <span id="autoLbl">Stop</span>
+    </button>
+    <button class="px-btn" id="soundBtn" aria-pressed="false" title="صدا و موزیک (M)">
+      <svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="3" width="2" height="4"/><rect x="3" y="3" width="1" height="4"/><rect x="4" y="2" width="1" height="6"/><rect x="5" y="1" width="1" height="8"/><g id="waves" hidden><rect x="7" y="4" width="1" height="2"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="4"/><rect x="8" y="7" width="1" height="1"/></g><g id="mute"><rect x="7" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="2"/><rect x="7" y="6" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/></g></svg>
+      <span id="soundLbl">Sound off</span>
+    </button>
+  </header>
+
+  <main class="stage">
+    <!-- 1. WELCOME -->
+    <section class="scene" id="s-welcome" aria-label="خوشامد">
+      <p class="kicker drop">Welcome to</p>
+      <h1 class="mega drop d2">#PythonKitchen</h1>
+      <p class="sub drop d3">آماده شو برای دو ساعت یادگیری و ساختن؛ از اولین خط کد تا اولین برنامه‌ی خودت.</p>
+
+      <div class="party" id="party">
+        <button class="char c-chef" data-k="chef" aria-label="سرآشپز"><span class="jumpbox"><img alt=""></span><span class="shadow"></span></button>
+        <button class="char c-bot" data-k="bot" aria-label="دستیار هوش مصنوعی"><span class="jumpbox"><img alt=""></span><span class="shadow"></span></button>
+        <button class="char c-snake" data-k="snake" aria-label="پای، مار پایتون"><span class="jumpbox"><img alt=""></span><span class="shadow"></span></button>
+        <div class="bubble" id="bubble" hidden aria-live="polite"></div>
+      </div>
+
+      <button class="cta" id="go1">Continue</button>
+
+      <div class="lobby" id="lobby" title="زمان شروع کارگاه؛ با + و − تنظیم کن">
+        <span class="dot"></span>
+        <span class="lbl">STARTS IN</span>
+        <span class="t" id="lobbyT">00:30</span>
+        <button class="mini" id="lobbyMinus" aria-label="یک دقیقه کمتر">−</button>
+        <button class="mini" id="lobbyPlus" aria-label="یک دقیقه بیشتر">+</button>
+      </div>
+    </section>
+
+    <!-- 2. MISSION -->
+    <section class="scene" id="s-mission" aria-label="ماموریت" hidden>
+      <p class="kicker">Mission briefing</p>
+      <h2 class="mega mid">Chef's Quest</h2>
+
+      <div class="quest panel">
+        <div class="quest-head">
+          <span class="tag">QUEST MAP</span>
+          <span class="note">۱۱ مرحله‌ی تمرین و یک غول آخر</span>
+        </div>
+        <div class="map-scroll"><div class="map" id="map"></div></div>
+        <p class="map-cap" id="mapCap"></p>
+      </div>
+
+      <div class="dialog-slot" data-slot="mission">
+      <div class="dialog panel" id="dialog">
+        <div class="portrait" id="portrait">
+          <button class="char" data-k="chef" tabindex="-1" aria-hidden="true"><span class="jumpbox"><img alt=""></span></button>
+          <button class="char" data-k="bot" tabindex="-1" aria-hidden="true" hidden><span class="jumpbox"><img alt=""></span></button>
+          <button class="char" data-k="snake" tabindex="-1" aria-hidden="true" hidden><span class="jumpbox"><img alt=""></span></button>
+        </div>
+        <div class="dlg-body">
+          <div class="dlg-top"><span class="dlg-name" id="dlgName">CHEF</span><span class="dlg-step" id="dlgStep">1/5</span></div>
+          <p class="dlg-text" id="dlgText" aria-live="polite"></p>
+          <span class="dlg-next" aria-hidden="true">▼</span>
+        </div>
+        <button class="cta" id="go2">Next</button>
+      </div>
+      </div>
+    </section>
+
+    <!-- 3. RULES (its own page so nothing needs scrolling) -->
+    <section class="scene" id="s-rules" aria-label="قانون‌های بازی" hidden>
+      <p class="kicker">Mission briefing</p>
+      <h2 class="mega mid">Kitchen Rules</h2>
+      <div class="rules" id="rules">
+        <div class="rule"><img data-icon="cursor" alt=""><span>فقط تماشا نکن؛ کد رو عوض کن و ببین چی می‌شه.</span></div>
+        <div class="rule"><img data-icon="bug" alt=""><span>خطا کردن آزاده! هر خطا یه امتیاز تجربه‌ست، نه باخت.</span></div>
+        <div class="rule"><img data-icon="term" alt=""><span>نصب نکردی؟ مهم نیست، تو مرورگر هم می‌شه کد زد.</span></div>
+      </div>
+      <div class="dialog-slot" data-slot="rules"></div>
+    </section>
+
+    <!-- 4. START -->
+    <section class="scene" id="s-start" aria-label="شروع کارگاه" hidden>
+      <p class="kicker">Player 1</p>
+      <h2 class="mega">Ready?</h2>
+      <p class="sub">تیم آماده‌ست. هر وقت مدرس گفت، <bdi dir="ltr">START</bdi> رو بزن و بریم سراغ مرحله‌ی اول.</p>
+
+      <div class="lineup" id="lineup">
+        <button class="char" data-k="chef" aria-label="سرآشپز"><span class="jumpbox"><img alt=""></span><span class="shadow"></span></button>
+        <button class="char" data-k="snake" aria-label="پای"><span class="jumpbox"><img alt=""></span><span class="shadow"></span></button>
+        <button class="char c-bot" data-k="bot" aria-label="دستیار"><span class="jumpbox"><img alt=""></span><span class="shadow"></span></button>
+      </div>
+      <div class="ground" aria-hidden="true"></div>
+
+      <button class="cta big pulse" id="startBtn">START</button>
+
+      <div class="level panel" id="level" hidden>
+        <div class="level-head"><span class="tag">LEVEL 1 UNLOCKED</span><span class="tag dim">print()</span></div>
+        <div class="term" aria-label="اولین کد"><div><span class="pr">&gt;&gt;&gt;</span> <span id="tcode"></span><span class="caret" id="caret"></span></div><div class="out" id="tout"></div></div>
+        <p class="level-note" id="lnote" hidden>اولین دستور به آشپز: هر چیزی داخل <bdi dir="ltr"><code>print()</code></bdi> بنویسی، روی صفحه چاپ می‌شه.</p>
+        <div class="level-actions">
+          <a class="cta" id="enterWs" href="workshop.html#0">Enter workshop</a>
+          <span class="go-hint" id="goHint" hidden></span>
+          <button class="px-btn small" id="replay">Replay intro</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <p class="keys" aria-hidden="true"><span><kbd>Enter</kbd>ادامه</span><span><kbd>F</kbd>تمام‌صفحه</span><span><kbd>P</kbd>توقف / پخش خودکار</span><span><kbd>M</kbd>صدا</span><span><kbd>+</kbd><kbd>−</kbd>زمان شروع</span></p>
+</div>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="count" id="count" hidden><span></span></div>
+<canvas id="wipe" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rand = a => a[Math.random() * a.length | 0];
+const faNum = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+/* ================= FIT-TO-SCREEN (no scrolling, ever) ================= */
+// Each scene's content goes into one .fit box, which is scaled down when it is taller or wider than the stage.
+$$('.scene').forEach(sc => { const f = document.createElement('div'); f.className = 'fit'; while (sc.firstChild) f.appendChild(sc.firstChild); sc.appendChild(f); });
+function fitScene(sc){
+  if (!sc || sc.hidden) return;
+  const f = sc.querySelector('.fit'), cs = getComputedStyle(sc);
+  const availH = sc.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), availW = sc.clientWidth;
+  let maxW = 0;
+  const measure = el => { for (const c of el.children){ if (c.hidden) continue; if (getComputedStyle(c).display === 'contents') measure(c); else maxW = Math.max(maxW, c.offsetWidth); } };
+  measure(f);
+  const s = Math.min(1, availH / Math.max(1, f.offsetHeight), availW / Math.max(1, maxW));
+  f.style.transform = s < .999 ? `scale(${s.toFixed(4)})` : '';
+}
+const fitNow = () => fitScene($$('.scene').find(s => !s.hidden));
+if (window.ResizeObserver){ const ro = new ResizeObserver(fitNow); $$('.fit').forEach(f => ro.observe(f)); ro.observe($('.stage')); }
+addEventListener('resize', fitNow);
+
+/* ================= PIXEL SPRITES ================= */
+const PAL = {
+  K:'#1a1233', W:'#ffffff', w:'#cfcbe6', S:'#f7c59f', H:'#6b3d26', p:'#ff92a8', r:'#b0473a',
+  R:'#e8433d', N:'#2d3c82', Y:'#ffd23f', O:'#ff7b1c', B:'#3d7ff0', b:'#2654a8', C:'#86f2ff', G:'#74df4f'
+};
+const mod = (rows, ch) => rows.map((r, i) => ch[i] ?? r);
+
+const CHEF = [
+  "......KKKK......",
+  "....KKWWWWKK....",
+  "...KWWWWWWWWK...",
+  "..KWWWWWWWWWWK..",
+  "..KWWWWWWWWWWK..",
+  "...KwWWWWWWwK...",
+  "...KKKKKKKKKK...",
+  "..KHHHHHHHHHHK..",
+  "..KHSSSSSSSSHK..",
+  "..KSSKSSSSKSSK..",
+  "..KSSKSSSSKSSK..",
+  "..KpSSSSSSSSpK..",
+  "...KSSSrrSSSK...",
+  "....KKKKKKKK....",
+  "...KWWRRRRWWK...",
+  "..KWWWWRRWWWWK..",
+  ".KSKWWWWWWWWKSK.",
+  ".KKKWWWYWWWWKKK.",
+  "...KWWWWWWWWK...",
+  "...KNNNNNNNNK...",
+  "...KNNNKKNNNK...",
+  "...KKKK..KKKK..."
+];
+const SNAKE = [
+  "....KKKKKK......",
+  "...KBBBBBBK.....",
+  "..KBBBBBBBBK....",
+  "..KBWWBBWWBK....",
+  "..KBWKBBWKBK....",
+  "..KBBBBBBBBK....",
+  "..KpBBBBBBpK....",
+  "...KBBKKBBK.....",
+  "....KKBBKK...K..",
+  "....KBBBK...KYK.",
+  "...KYYYYKKKKYK..",
+  "..KYYYYYYYYYYK..",
+  ".KBBBBBBBBBBBBK.",
+  ".KBBbbbbbbbbBBK.",
+  ".KYYYYYYYYYYYYK.",
+  "KYYYYYYYYYYYYYYK",
+  "KBBBBBBBBBBBBBBK",
+  ".KKKKKKKKKKKKKK."
+];
+const BOT = [
+  "......KYYK......",
+  ".......KK.......",
+  "....KKKKKKKK....",
+  "...KWWWWWWWWK...",
+  "..KWKKKKKKKKWK..",
+  "..KWKCCCCCCKWK..",
+  "..KWKCKCCKCKWK..",
+  "..KWKCKCCKCKWK..",
+  "..KWKCCKKCCKWK..",
+  "..KWKKKKKKKKWK..",
+  "...KWWWWWWWWK...",
+  "....KKKKKKKK....",
+  "...KwWWWWWWwK...",
+  "..KwKWWGGWWKwK..",
+  "..KK.KWWWWK.KK..",
+  ".....KwwwwK.....",
+  "......KKKK......"
+];
+const BOT_A = [...BOT, "......OYYO......", ".......OO.......", "................"];
+const BOT_B = mod([...BOT, ".....OYYYYO.....", "......OYYO......", ".......OO......."], {0:"......KRRK......"});
+const BOT_BLINK = {6:"..KWKCCCCCCKWK.."};
+
+const SPRITES = {
+  chef: {
+    idle: CHEF,
+    step: mod(CHEF, {20:"....KNNNNNNK....", 21:"....KKKKKKKK...."}),
+    blink: mod(CHEF, {9:"..KSSSSSSSSSSK.."})
+  },
+  snake: {
+    idle: SNAKE,
+    tongue: mod(SNAKE, {7:"...KBBRRBBK.....", 8:"....KKRRKK...K..", 9:"....KRBRK...KYK."}),
+    blink: mod(SNAKE, {3:"..KBBBBBBBBK....", 4:"..KBKKBBKKBK...."})
+  },
+  bot: {
+    idle: BOT_A, alt: BOT_B,
+    blink: mod(BOT_A, BOT_BLINK), blinkAlt: mod(BOT_B, BOT_BLINK)
+  }
+};
+const ICONS = {
+  cursor: ["K.......","KK......","KWK.....","KWWK....","KWWWK...","KWWWWK..","KWWWWWK.","KWWWKKKK","KWKWK...","KK.KWK..","K...KWK.",".....KK."],
+  bug:  ["..K....K..","...K..K...","..KRRRRK..",".KRKRRKRK.","KKRRRRRRKK",".KRRKKRRK.","KKRRRRRRKK","..KRRRRK..","...KKKK..."],
+  term: ["KKKKKKKKKK","KRYGwwwwwK","KKKKKKKKKK","KCCCCCCCCK","KCKCCCCCCK","KCCKCCCCCK","KCKCCKKKCK","KCCCCCCCCK","KKKKKKKKKK"],
+  skull:["..KKKK..",".KWWWWK.","KWWWWWWK","KWKWWKWK","KWWWWWWK",".KWKKWK.",".KWWWWK.","..KKKK.."]
+};
+function draw(rows){
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++){ const k = r[x]; if (k === '.') continue; g.fillStyle = PAL[k] || '#f0f'; g.fillRect(x, y, 1, 1); } });
+  return { src: c.toDataURL(), w, h };
+}
+const IMG = {};
+for (const k in SPRITES){ IMG[k] = {}; for (const f in SPRITES[k]) IMG[k][f] = draw(SPRITES[k][f]); }
+const ICON = {}; for (const k in ICONS) ICON[k] = draw(ICONS[k]);
+$$('[data-icon]').forEach(im => im.src = ICON[im.dataset.icon].src);
+
+/* ================= SOUND (chiptune blips, off until asked) ================= */
+let AC = null, soundOn = false;
+function tone(f, d = .08, type = 'square', v = .05, f2){
+  if (!soundOn || !AC) return;
+  const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+const sfx = {
+  hover: () => tone(880, .035, 'square', .02),
+  click: () => { tone(523, .06); setTimeout(() => tone(784, .09), 55); },
+  jump:  () => tone(260, .18, 'square', .04, 720),
+  tick:  () => tone(1500, .015, 'square', .01),
+  blip:  i => tone(520 + i * 55, .05, 'square', .03),
+  count: () => tone(440, .18, 'square', .05),
+  go:    () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .22, 'square', .045), i * 80)),
+  coin:  () => { tone(988, .07); setTimeout(() => tone(1319, .2), 75); },
+  wipe:  () => tone(180, .28, 'triangle', .05, 900),
+  nope:  () => { tone(220, .12, 'square', .04); setTimeout(() => tone(150, .2, 'square', .04), 120); }
+};
+/* ---------- background music: an original chiptune loop (152 BPM, C – Am – F – G) ---------- */
+const NOTE = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); const i = { C:0, D:2, E:4, F:5, G:7, A:9, B:11 }[m[1]] + (m[2] ? 1 : 0); return 440 * Math.pow(2, ((+m[3] + 1) * 12 + i - 69) / 12); };
+// one token per eighth note; "-" holds the previous note, "." is a rest
+const LEAD = (
+  'C5 E5 G5 E5 C6 - G5 -  A4 C5 E5 C5 A5 - E5 -  F4 A4 C5 A4 F5 E5 D5 C5  D5 - G4 B4 D5 - - - ' +
+  'G5 - E5 G5 C6 - B5 A5  G5 - E5 C5 E5 - D5 -  A4 C5 F5 E5 D5 C5 A4 C5  D5 - B4 - G4 - . .'
+).trim().split(/\s+/);
+const BASS_ROOT = ['C3', 'A2', 'F2', 'G2', 'C3', 'A2', 'F2', 'G2'];
+const BASS_FIFTH = ['G3', 'E3', 'C3', 'D3', 'G3', 'E3', 'C3', 'D3'];
+const EIGHTH = 60 / 152 / 2;
+const music = { on: false, step: 0, next: 0, timer: null, out: null, noise: null };
+const musicLevel = () => (scene === 'mission' || scene === 'rules') ? .2 : .34;   // quieter while the dialogue is read aloud
+function voice(freq, t, d, type, v){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006);
+  g.gain.setValueAtTime(v * .7, t + d * .5); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(music.out); o.start(t); o.stop(t + d + .02);
+}
+function noiseHit(t, freq, filt, v, d){
+  const src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  src.buffer = music.noise; f.type = filt; f.frequency.value = freq;
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  src.connect(f).connect(g).connect(music.out); src.start(t, Math.random() * .5); src.stop(t + d + .02);
+}
+function kick(t){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + .12);
+  g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+  o.connect(g).connect(music.out); o.start(t); o.stop(t + .18);
+}
+function playStep(i, t){
+  const n = LEAD[i];
+  if (n !== '-' && n !== '.'){ let len = 1; while (LEAD[(i + len) % LEAD.length] === '-') len++; voice(NOTE(n), t, len * EIGHTH * .9, 'square', .06); }
+  const bar = i >> 3, s = i & 7;
+  if (s % 2 === 0) voice(NOTE(s % 4 === 0 ? BASS_ROOT[bar] : BASS_FIFTH[bar]), t, EIGHTH * 1.5, 'triangle', .2);
+  if (s === 0 || s === 4) kick(t);
+  if (s === 2 || s === 6) noiseHit(t, 1800, 'bandpass', .14, .12);
+  if (s % 2 === 1) noiseHit(t, 7000, 'highpass', .05, .04);
+}
+function scheduleMusic(){
+  if (music.next < AC.currentTime - .05) music.next = AC.currentTime + .05;   // came back from a throttled tab
+  while (music.next < AC.currentTime + .14){ playStep(music.step, music.next); music.next += EIGHTH; music.step = (music.step + 1) % LEAD.length; }
+}
+function startMusic(){
+  if (!AC || music.on) return;
+  if (!music.noise){ const b = AC.createBuffer(1, AC.sampleRate, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; music.noise = b; }
+  music.on = true; music.out = AC.createGain(); music.out.gain.value = 0; music.out.connect(AC.destination);
+  music.out.gain.setTargetAtTime(musicLevel(), AC.currentTime, .4);
+  music.step = 0; music.next = AC.currentTime + .1; music.timer = setInterval(scheduleMusic, 25);
+}
+function stopMusic(){
+  if (!music.on) return;
+  music.on = false; clearInterval(music.timer);
+  const out = music.out; out.gain.setTargetAtTime(0, AC.currentTime, .08); setTimeout(() => out.disconnect(), 700);
+}
+function setMusicLevel(){ if (music.on) music.out.gain.setTargetAtTime(musicLevel(), AC.currentTime, .5); }
+
+const soundBtn = $('#soundBtn');
+let soundTouched = false;
+function setSound(on){
+  soundOn = on;
+  if (soundOn && !AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { soundOn = false; } }
+  if (AC && AC.resume) AC.resume();
+  $('#soundLbl').textContent = soundOn ? 'Sound on' : 'Sound off';
+  $('#waves').hidden = !soundOn; $('#mute').hidden = soundOn;
+  soundBtn.setAttribute('aria-pressed', soundOn);
+  if (soundOn){ startMusic(); sfx.coin(); } else stopMusic();
+}
+soundBtn.addEventListener('click', () => { soundTouched = true; setSound(!soundOn); });
+// Browsers only allow audio after a first click or key press: the first one anywhere turns the music on.
+const unlock = e => {
+  if (soundTouched || e.code === 'KeyM' || (e.target.closest && e.target.closest('#soundBtn'))) return;
+  soundTouched = true; setSound(true);
+  removeEventListener('pointerdown', unlock, true); removeEventListener('keydown', unlock, true);
+};
+addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true);
+if (matchMedia('(hover:hover)').matches){
+  document.addEventListener('pointerover', e => { const b = e.target.closest('.cta,.px-btn,.node,.mini'); if (b && !b.contains(e.relatedTarget)) sfx.hover(); });
+}
+
+/* ================= SCALE ================= */
+let S = 5;
+function computeScale(){
+  const w = innerWidth, h = innerHeight;
+  S = (w < 400 || h < 560) ? 3 : (w < 600 || h < 700) ? 4 : 5;
+  document.documentElement.style.setProperty('--s', S);
+}
+computeScale();
+
+/* ================= ACTORS ================= */
+class Actor {
+  constructor(el, scaleFn, opts = {}){
+    this.el = el; this.key = el.dataset.k; this.scaleFn = scaleFn;
+    this.img = el.querySelector('img'); this.box = el.querySelector('.jumpbox');
+    this.frame = ''; this.x = 0; this.dir = 1; this.walkTo = null; this.walkSpeed = 60;
+    this.wander = opts.wander || 0; this.run = false; this.enter = null;
+    const n = performance.now();
+    this.nextBlink = n + 800 + Math.random() * 2500; this.blinkUntil = 0;
+    this.nextTongue = n + 1500 + Math.random() * 2000; this.tongueUntil = 0;
+    this.nextWander = n + 5000 + Math.random() * 3000; this.nextLook = n + 3000 + Math.random() * 3000;
+    this.size(); this.set('idle');
+  }
+  size(){ this.s = this.scaleFn(); const d = IMG[this.key].idle; this.img.width = d.w * this.s; this.img.height = d.h * this.s; }
+  set(f){ if (f !== this.frame){ this.frame = f; this.img.src = IMG[this.key][f].src; } }
+  restart(cls){ this.box.classList.remove('jump', 'pop'); void this.box.offsetWidth; this.box.classList.add(cls); }
+  jump(silent){ this.restart('jump'); if (!silent) sfx.jump(); }
+  pop(){ this.restart('pop'); }
+  update(t, dt){
+    const s = this.s;
+    if (t > this.nextBlink){ this.blinkUntil = t + 150; this.nextBlink = t + 1800 + Math.random() * 3200; }
+    const blinking = t < this.blinkUntil;
+    let bob = 0;
+    if (this.key === 'chef'){
+      let walking = false;
+      if (this.walkTo !== null){
+        const d = this.walkTo - this.x;
+        if (Math.abs(d) < 1){ this.x = this.walkTo; this.walkTo = null; this.walkSpeed = 60; }
+        else { this.dir = Math.sign(d); this.x += Math.sign(d) * Math.min(Math.abs(d), this.walkSpeed * dt); walking = true; }
+      } else if (this.wander && !reduced && t > this.nextWander){
+        this.walkTo = Math.round((Math.random() * 2 - 1) * this.wander * s);
+        this.nextWander = t + 4500 + Math.random() * 4500;
+      }
+      const stepping = walking || this.run;
+      const ph = Math.floor(t / (this.run ? 110 : 150)) % 2;
+      let f = 'idle';
+      if (stepping){ f = ph ? 'step' : 'idle'; bob = ph ? -s : 0; }
+      else { bob = (Math.floor(t / 480) % 2) ? -s : 0; if (blinking) f = 'blink'; }
+      this.set(f);
+    } else if (this.key === 'snake'){
+      if (t > this.nextTongue){ this.tongueUntil = t + 340; this.nextTongue = t + 2200 + Math.random() * 2600; }
+      const tongue = t < this.tongueUntil && Math.floor(t / 85) % 2 === 0;
+      bob = this.run ? ((Math.floor(t / 120) % 2) ? -2 * s : 0) : ((Math.floor(t / 620) % 2) ? -s : 0);
+      if (t > this.nextLook && !reduced){ this.dir *= -1; this.nextLook = t + 2600 + Math.random() * 4000; }
+      this.set(tongue ? 'tongue' : blinking ? 'blink' : 'idle');
+    } else {
+      const alt = Math.floor(t / 110) % 2 === 1;
+      bob = reduced ? 0 : Math.round(Math.sin(t / 520) * (this.run ? 3 : 2)) * s;
+      this.set(blinking ? (alt ? 'blinkAlt' : 'blink') : (alt ? 'alt' : 'idle'));
+    }
+    let ex = 0, ey = 0;
+    if (this.enter){
+      const p = Math.min(1, (t - this.enter.t0) / this.enter.dur), e = 1 - Math.pow(1 - p, 3);
+      ex = Math.round(this.enter.dx * (1 - e) / s) * s; ey = Math.round(this.enter.dy * (1 - e) / s) * s;
+      if (p >= 1) this.enter = null;
+    }
+    this.el.style.transform = `translate(${Math.round(this.x + ex)}px,${Math.round(bob + ey)}px)`;
+    this.img.style.transform = this.dir < 0 ? 'scaleX(-1)' : '';
+  }
+}
+const sGlobal = () => S;
+const W = {}; $$('#party .char').forEach(el => W[el.dataset.k] = new Actor(el, sGlobal, { wander: el.dataset.k === 'chef' ? 9 : 0 }));
+const L = $$('#lineup .char').map(el => new Actor(el, sGlobal));
+const P = {}; $$('#portrait .char').forEach(el => P[el.dataset.k] = new Actor(el, () => 3));
+
+/* ================= STARFIELD ================= */
+const stars = $('#stars'), sg = stars.getContext('2d'); const SP = 2;
+let SW = 0, SH = 0, starList = [], shooter = null, nextShooter = performance.now() + 4000;
+function initStars(){
+  SW = stars.width = Math.ceil(innerWidth / SP); SH = stars.height = Math.ceil(innerHeight / SP);
+  const n = Math.round(SW * SH / 850);
+  starList = Array.from({ length: n }, () => ({
+    x: Math.random() * SW, y: Math.random() * SH,
+    k: Math.random() < .16 ? (Math.random() < .3 ? 'big' : 'plus') : 'dot',
+    v: 1.5 + Math.random() * 5, ph: Math.random() * 6.28, sp: .5 + Math.random() * 1.6,
+    c: rand(['#ffffff', '#d8ceff', '#a99bf0', '#c3e6ff'])
+  }));
+}
+function drawStars(t, dt){
+  sg.clearRect(0, 0, SW, SH);
+  for (const s of starList){
+    if (!reduced){ s.y += s.v * dt; if (s.y > SH + 3){ s.y = -3; s.x = Math.random() * SW; } }
+    sg.globalAlpha = .3 + .7 * Math.max(0, Math.sin(t / 1000 * s.sp + s.ph));
+    const x = s.x | 0, y = s.y | 0;
+    if (s.k === 'plus'){ sg.fillStyle = '#8f7fe0'; sg.fillRect(x - 1, y, 3, 1); sg.fillRect(x, y - 1, 1, 3); }
+    else if (s.k === 'big'){ sg.fillStyle = '#9d8ef0'; sg.fillRect(x - 2, y, 5, 1); sg.fillRect(x, y - 2, 1, 5); sg.fillStyle = '#fff'; sg.fillRect(x, y, 1, 1); }
+    else { sg.fillStyle = s.c; sg.fillRect(x, y, 1, 1); }
+  }
+  sg.globalAlpha = 1;
+  if (!reduced){
+    if (!shooter && t > nextShooter){ shooter = { x: Math.random() * SW * .7 + SW * .2, y: Math.random() * SH * .35, vx: -150, vy: 70, life: .9 }; nextShooter = t + 6000 + Math.random() * 6000; }
+    if (shooter){
+      shooter.x += shooter.vx * dt; shooter.y += shooter.vy * dt; shooter.life -= dt;
+      for (let i = 0; i < 9; i++){ sg.globalAlpha = Math.max(0, (1 - i / 9) * Math.min(1, shooter.life * 2)); sg.fillStyle = '#fff'; sg.fillRect((shooter.x - shooter.vx * i * .012) | 0, (shooter.y - shooter.vy * i * .012) | 0, 1, 1); }
+      sg.globalAlpha = 1; if (shooter.life <= 0) shooter = null;
+    }
+  }
+}
+
+/* ================= CONFETTI FX ================= */
+const fx = $('#fx'), fg = fx.getContext('2d'); const FP = 3;
+let FW = 0, FH = 0, parts = [];
+const CONF = ['#ff5d6c', '#ffd23f', '#74df4f', '#3fb6ff', '#c38bff', '#ff9a3c', '#ffffff'];
+function initFx(){ FW = fx.width = Math.ceil(innerWidth / FP); FH = fx.height = Math.ceil(innerHeight / FP); }
+function burst(cx, cy, n = 40, pow = 1){
+  if (reduced) n = Math.min(n, 12);
+  for (let i = 0; i < n; i++){
+    const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.5, sp = (70 + Math.random() * 150) * pow;
+    parts.push({ x: cx / FP, y: cy / FP, vx: Math.cos(a) * sp / FP, vy: Math.sin(a) * sp / FP, g: 190 / FP, life: .9 + Math.random() * .9, age: 0, c: rand(CONF), sz: Math.random() < .35 ? 2 : 1, tw: false });
+  }
+}
+function sprinkle(r){
+  if (parts.length > 260) return;
+  parts.push({ x: (r.left - 50 + Math.random() * (r.width + 100)) / FP, y: (r.top - 30 + Math.random() * (r.height * .8 + 30)) / FP, vx: 0, vy: 5 / FP, g: 0, life: 1.2 + Math.random() * 1.6, age: 0, c: rand(CONF), sz: Math.random() < .4 ? 2 : 1, tw: true });
+}
+function drawFx(dt){
+  fg.clearRect(0, 0, FW, FH);
+  parts = parts.filter(p => (p.age += dt) < p.life);
+  for (const p of parts){
+    p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985;
+    fg.globalAlpha = p.tw ? ((Math.floor(p.age * 7) % 3) ? 1 : .25) : Math.max(0, 1 - Math.pow(p.age / p.life, 2));
+    fg.fillStyle = p.c; fg.fillRect(p.x | 0, p.y | 0, p.sz, p.sz);
+  }
+  fg.globalAlpha = 1;
+}
+const centerOf = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+/* ================= PIXEL WIPE ================= */
+let busy = false;
+function wipe(mid){
+  if (reduced){ mid(); return; }
+  busy = true; sfx.wipe();
+  const c = $('#wipe'), g = c.getContext('2d'), bs = 44;
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = Math.ceil(c.width / bs), rows = Math.ceil(c.height / bs), cells = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cells.push([i, j]);
+  for (let i = cells.length - 1; i > 0; i--){ const k = Math.random() * (i + 1) | 0; [cells[i], cells[k]] = [cells[k], cells[i]]; }
+  const N = 9; let f = 0;
+  const range = ff => [Math.ceil(cells.length * (ff - 1) / N), Math.ceil(cells.length * ff / N)];
+  (function step(){
+    f++;
+    if (f <= N){ const [a, b] = range(f); for (let k = a; k < b; k++){ const [i, j] = cells[k]; g.fillStyle = (i + j) % 2 ? '#120d33' : '#1a1348'; g.fillRect(i * bs, j * bs, bs, bs); } setTimeout(step, 16); }
+    else if (f === N + 1){ mid(); setTimeout(step, 16); }
+    else if (f <= 2 * N + 1){ const [a, b] = range(f - N - 1); for (let k = a; k < b; k++){ const [i, j] = cells[k]; g.clearRect(i * bs, j * bs, bs, bs); } setTimeout(step, 16); }
+    else { g.clearRect(0, 0, c.width, c.height); busy = false; }
+  })();
+}
+
+/* ================= SCENES ================= */
+let scene = 'welcome';
+const BAR = { welcome: 15, mission: 42, rules: 64, start: 85 };
+function setBar(v){ $('#bar').style.width = v + '%'; $('.bar').setAttribute('aria-valuenow', v); }
+function goTo(name){
+  if (busy || name === scene) return;
+  autoCancel();
+  wipe(() => {
+    $$('.scene').forEach(s => s.hidden = s.id !== 's-' + name);
+    scene = name; setBar(BAR[name]); setMusicLevel(); ENTER[name](); fitNow();
+  });
+}
+
+/* ---------- auto-play: moves through every step by itself until Stop is pressed ---------- */
+let autoOn = true, autoTimer = null;
+function autoCancel(){ clearTimeout(autoTimer); autoTimer = null; }
+function autoSchedule(fn, ms){
+  autoCancel();
+  if (!autoOn) return;
+  autoTimer = setTimeout(function run(){
+    if (!autoOn) return;
+    if (busy){ autoTimer = setTimeout(run, 300); return; }
+    autoTimer = null; fn();
+  }, ms);
+}
+// what "carry on" means for the step currently on screen
+function autoResume(delay = 1800){
+  if (scene === 'welcome'){ if (lobbyLeft === 0) autoSchedule(() => goTo('mission'), delay); }
+  else if (scene === 'mission' || scene === 'rules'){ if (!typing) autoSchedule(advanceMission, delay); }
+  else if (!started) autoSchedule(onStart, delay);
+  else if (levelDone) autoGoWorkshop();
+}
+function setAuto(on){
+  autoOn = on;
+  $('#autoLbl').textContent = on ? 'Stop' : 'Auto';
+  $('#icoStop').hidden = !on; $('#icoPlay').hidden = on;
+  $('#autoBtn').setAttribute('aria-pressed', on);
+  sfx.blip(on ? 6 : 1);
+  if (on) autoResume(); else autoCancel();
+}
+$('#autoBtn').addEventListener('click', () => setAuto(!autoOn));
+const ENTER = {
+  welcome(){
+    $$('#s-welcome .drop').forEach(el => { el.classList.remove('drop'); void el.offsetWidth; el.classList.add('drop'); });
+    const t = performance.now();
+    W.chef.x = -S * 40; W.chef.walkTo = 0; W.chef.walkSpeed = 170;
+    W.bot.enter = { t0: t, dur: 950, dx: 0, dy: -S * 46 };
+    W.snake.el.style.visibility = 'hidden';
+    setTimeout(() => { W.snake.el.style.visibility = ''; W.snake.pop(); }, 380);
+    setTimeout(() => { const [x, y] = centerOf($('#party')); burst(x, y - 20, 60, 1.1); sfx.coin(); }, 950);
+    startTips();
+    // the lobby waits for its countdown; if it already ran out, move on after a short look
+    if (lobbyLeft === 0) autoSchedule(() => goTo('mission'), 8000);
+  },
+  mission(){
+    hideBubble(); clearTimeout(tipTimer);
+    $('#map').classList.remove('open');
+    $$('.node').forEach(n => n.classList.remove('lit', 'now'));
+    setCap(null);
+    mountDialog('mission');
+    showLine(firstLineOf('mission'));
+  },
+  rules(){
+    hideBubble(); clearTimeout(tipTimer);
+    $$('.rule').forEach(r => r.classList.remove('on'));
+    mountDialog('rules');
+    showLine(firstLineOf('rules'));
+  },
+  start(){
+    hideBubble(); clearTimeout(tipTimer);
+    started = false; levelDone = false; stopGoCountdown();
+    $('#startBtn').hidden = false; $('#level').hidden = true; $('#lnote').hidden = true;
+    L.forEach((a, i) => { a.run = false; setTimeout(() => a.jump(true), 200 + i * 140); });
+    autoSchedule(onStart, 4500);
+  }
+};
+
+/* ---------- welcome: speech bubbles & tips ---------- */
+const party = $('#party'), bubble = $('#bubble');
+let bubbleTimer, tipTimer, tipIdx = 0;
+const TIPS = [
+  { who: 'bot',   html: 'می‌دونستی؟ اسم پایتون از یه گروه کمدی به اسم «مانتی پایتون» اومده، نه از مار!' },
+  { who: 'snake', html: 'سسس... من «پای»ام. قول می‌دم گاز نگیرم!' },
+  { who: 'chef',  html: 'تا بقیه برسن: پایتون یا VS Code رو نصب کردی؟ نکردی هم اشکالی نداره.' },
+  { who: 'bot',   html: 'اولین برنامه‌ی تقریباً همه‌ی برنامه‌نویس‌ها یه خطه: <bdi dir="ltr"><code>print("Hello, World!")</code></bdi>' },
+  { who: 'snake', html: 'پایتون اولین بار سال ۱۹۹۱ منتشر شد.' },
+  { who: 'chef',  html: 'امروز کامپیوتر آشپز ماست و تو بهش دستور پخت می‌دی.' },
+  { who: 'bot',   html: 'خطا دیدی؟ یعنی داری یاد می‌گیری. امروز با هم خطاها رو می‌خونیم.' }
+];
+const POKE = {
+  chef:  ['آشپزخونه داغه، بریم سر اجاق!', 'دستور پخت امروز: کمی print، یه قاشق if، یه عالمه حلقه.'],
+  snake: ['سسس... قلقلکم نده!', 'من مار نیستم، زبون برنامه‌نویسی‌ام!'],
+  bot:   ['هر جا گیر کردی، از من بپرس.', 'بیپ‌بوپ! آماده‌ی کمک‌ام.']
+};
+function hideBubble(){ bubble.hidden = true; clearTimeout(bubbleTimer); }
+function say(actor, html, ms = 5200){
+  bubble.innerHTML = html; bubble.hidden = false;
+  bubble.className = 'bubble';
+  bubble.style.left = bubble.style.right = bubble.style.top = '';
+  bubble.style.removeProperty('--bt'); bubble.style.transform = '';
+  const el = actor.el, pw = party.offsetWidth, Lx = el.offsetLeft, T = el.offsetTop, Wd = el.offsetWidth;
+  if (innerWidth < 700){
+    bubble.style.left = '50%'; bubble.style.top = (party.offsetHeight + 22) + 'px';
+    bubble.style.setProperty('--bt', 'translateX(-50%)'); bubble.style.transform = 'translateX(-50%)';
+    const bw = bubble.offsetWidth, cx = Lx + Wd / 2 - (pw / 2 - bw / 2);
+    bubble.style.setProperty('--tx', Math.max(14, Math.min(bw - 14, cx)) + 'px');
+    bubble.classList.add('tail-u');
+  } else if (actor.key === 'chef'){
+    bubble.style.right = (pw - Lx + 16) + 'px'; bubble.style.top = (T + 6) + 'px'; bubble.classList.add('tail-r');
+  } else {
+    bubble.style.left = (Lx + Wd + 16) + 'px'; bubble.style.top = (T + (actor.key === 'snake' ? 18 : 6)) + 'px'; bubble.classList.add('tail-l');
+  }
+  void bubble.offsetWidth; bubble.classList.add('show');
+  clearTimeout(bubbleTimer); bubbleTimer = setTimeout(hideBubble, ms);
+}
+function startTips(){
+  clearTimeout(tipTimer);
+  const next = () => {
+    if (scene !== 'welcome') return;
+    const tip = TIPS[tipIdx++ % TIPS.length]; say(W[tip.who], tip.html, 5800);
+    tipTimer = setTimeout(next, 8200);
+  };
+  tipTimer = setTimeout(next, 2600);
+}
+Object.values(W).forEach(a => a.el.addEventListener('click', () => {
+  a.jump(); const [x, y] = centerOf(a.el); burst(x, y - 20, 18, .7);
+  say(a, rand(POKE[a.key]), 3200);
+  clearTimeout(tipTimer); tipTimer = setTimeout(startTips, 3000);
+}));
+L.forEach(a => a.el.addEventListener('click', () => { a.jump(); const [x, y] = centerOf(a.el); burst(x, y - 20, 14, .7); }));
+
+/* ---------- welcome: lobby countdown ---------- */
+let lobbyLeft = 30;   // short by default so auto-play moves on; + adds minutes while people are still joining
+const lobby = $('#lobby');
+function renderLobby(){
+  if (lobbyLeft > 0){ lobby.classList.remove('done'); $('#lobbyT').textContent = String(lobbyLeft / 60 | 0).padStart(2, '0') + ':' + String(lobbyLeft % 60).padStart(2, '0'); }
+  else { lobby.classList.add('done'); $('#lobbyT').textContent = "IT'S TIME!"; }
+}
+function lobbyDone(){
+  $('#go1').classList.add('pulse'); sfx.go();
+  if (scene === 'welcome'){ const [x, y] = centerOf(party); burst(x, y, 70, 1.2); Object.values(W).forEach((a, i) => setTimeout(() => a.jump(true), i * 120)); say(W.chef, 'وقتشه! همه رسیدن؟ بریم که شروع کنیم.', 6000); autoSchedule(() => goTo('mission'), 4500); }
+}
+function adjLobby(d){
+  const was = lobbyLeft;
+  lobbyLeft = Math.max(0, Math.min(99 * 60, lobbyLeft + d));
+  renderLobby(); sfx.blip(d > 0 ? 4 : 0);
+  if (lobbyLeft > 0){ $('#go1').classList.remove('pulse'); if (scene === 'welcome') autoCancel(); }
+  else if (was > 0) lobbyDone();
+}
+setInterval(() => {
+  if (lobbyLeft <= 0) return;
+  lobbyLeft--; renderLobby();
+  if (lobbyLeft === 0) lobbyDone();
+}, 1000);
+$('#lobbyPlus').addEventListener('click', () => adjLobby(60));
+$('#lobbyMinus').addEventListener('click', () => adjLobby(-60));
+renderLobby();
+
+/* ---------- mission: quest map ---------- */
+const LEVELS = [
+  { code: 'START', fa: 'برنامه‌نویسی یعنی چه؟' },
+  { code: 'print', fa: 'چاپ، متغیر و نوع داده' },
+  { code: 'input', fa: 'رشته‌ها و گرفتن ورودی' },
+  { code: 'if',    fa: 'شرط و تصمیم‌گیری' },
+  { code: 'for',   fa: 'حلقه و تکرار' },
+  { code: 'list',  fa: 'لیست و تاپل' },
+  { code: 'dict',  fa: 'دیکشنری' },
+  { code: 'def',   fa: 'تابع' },
+  { code: 'try',   fa: 'خطا و try/except' },
+  { code: 'json',  fa: 'فایل و JSON' },
+  { code: 'pip',   fa: 'ماژول و pip' },
+  { code: 'BOSS',  fa: 'پروژه: دفترچه‌ی خرج هفته', boss: true }
+];
+const map = $('#map');
+const pos = LEVELS.map((_, i) => [94 - i * (88 / (LEVELS.length - 1)), 54 + 26 * Math.sin(i * 1.05)]);
+const pts = pos.map(p => p.join(',')).join(' ');
+map.innerHTML =
+  `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#3b3380" stroke-width="4" stroke-dasharray="7 7" vector-effect="non-scaling-stroke"/></svg>` +
+  `<svg class="lit-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="#93dd4e" stroke-width="4" stroke-dasharray="7 7" vector-effect="non-scaling-stroke"/></svg>` +
+  LEVELS.map((lv, i) => `<button class="node${lv.boss ? ' boss' : ''}" data-i="${i}" style="left:${pos[i][0]}%;top:${pos[i][1]}%" aria-label="${lv.fa}">` +
+    (lv.boss ? `<img src="${ICON.skull.src}" alt="">` : lv.code) +
+    `<small>${lv.boss ? 'BOSS' : i === 0 ? 'LV 0' : 'LV ' + i}</small></button>`).join('') +
+  `<div class="map-chef-wrap" style="left:${pos[0][0]}%;top:calc(${pos[0][1]}% - 24px)"><span class="char" data-k="chef"><span class="jumpbox"><img alt=""></span></span></div>`;
+const mapChef = new Actor(map.querySelector('.map-chef-wrap .char'), () => 2);
+const nodes = $$('.node');
+function setCap(i){
+  const cap = $('#mapCap');
+  if (i == null){ cap.textContent = 'مرحله‌ها هنوز قفل‌اند. روی هر کدوم بزن تا ببینی درباره‌ی چیه.'; return; }
+  const lv = LEVELS[i];
+  cap.innerHTML = lv.boss ? `غول آخر: ${lv.fa}` : `مرحله‌ی ${faNum(i)}: <bdi dir="ltr">${lv.code}</bdi>، ${lv.fa}`;
+}
+nodes.forEach(n => n.addEventListener('click', e => {
+  e.stopPropagation(); const i = +n.dataset.i;
+  n.classList.remove('ping'); void n.offsetWidth; n.classList.add('ping'); setCap(i); sfx.blip(i);
+}));
+let mapTimers = [];
+function lightMap(){
+  mapTimers.forEach(clearTimeout); mapTimers = [];
+  map.classList.add('open'); mapChef.jump(true);
+  nodes.forEach((n, i) => mapTimers.push(setTimeout(() => {
+    n.classList.add('lit'); n.classList.remove('ping'); void n.offsetWidth; n.classList.add('ping');
+    sfx.blip(i); setCap(i);
+    if (i === nodes.length - 1){ const [x, y] = centerOf(n); burst(x, y, 30, .8); sfx.coin(); nodes[0].classList.add('now'); }
+  }, reduced ? 0 : 160 + i * 140)));
+}
+function lightRules(){ $$('.rule').forEach((r, i) => setTimeout(() => { r.classList.add('on'); sfx.coin(); }, reduced ? 0 : 300 + i * 380)); }
+
+/* ---------- mission: dialogue ---------- */
+const NAMES = { chef: 'CHEF', bot: 'BOT', snake: 'PY' };
+const LINES = [
+  { who: 'chef',  segs: ['سلام! من سرآشپز رستوران پایتونم. اینجا کامپیوتر آشپزه، و تو بهش دستور پخت می‌دی.'] },
+  { who: 'chef',  segs: ['ماموریتت اینه: مرحله‌ها رو یکی‌یکی رد کنی تا برسی به غول آخر؛ یعنی ساختن اولین برنامه‌ی واقعی‌ات، «دفترچه‌ی خرج هفته».'], act: 'map' },
+  { who: 'bot',   segs: ['منم دستیار هوش مصنوعی‌ام. یادت می‌دم چطور از من درست سؤال بپرسی، تا بعد از کلاس هم خودت ادامه بدی.'] },
+  { who: 'snake', segs: ['سسس... اینم سه تا قانون بازی. برنامه‌نویسی فقط بلد بودن لازم نداره؛ مهم‌ترینش کنجکاویه!'], act: 'rules', page: 'rules' },
+  { who: 'chef',  segs: ['آماده‌ای؟ ', { code: 'Continue' }, ' رو بزن تا بریم سر اجاق!'], page: 'rules' }
+];
+LINES.forEach(l => l.page = l.page || 'mission');
+const firstLineOf = page => LINES.findIndex(l => l.page === page);
+let li = 0, typing = false, typeTimer = null, finishType = null;
+function typeSegs(el, segs, done){
+  el.textContent = ''; clearInterval(typeTimer);
+  const nodesT = segs.map(s => {
+    if (typeof s === 'string'){ const n = document.createTextNode(''); el.appendChild(n); return { n, full: s }; }
+    const b = document.createElement('bdi'); b.dir = 'ltr'; b.className = 'kw'; const n = document.createTextNode(''); b.appendChild(n); el.appendChild(b); return { n, full: s.code };
+  });
+  finishType = () => { clearInterval(typeTimer); nodesT.forEach(x => x.n.data = x.full); typing = false; if (done){ const d = done; done = null; d(); } };
+  if (reduced){ finishType(); return; }
+  let si = 0, ci = 0; typing = true;
+  typeTimer = setInterval(() => {
+    if (si >= nodesT.length){ finishType(); return; }
+    const nd = nodesT[si]; ci++; nd.n.data = nd.full.slice(0, ci);
+    if (ci % 2) sfx.tick();
+    if (ci >= nd.full.length){ si++; ci = 0; }
+  }, 26);
+}
+function showLine(i){
+  li = i; const ln = LINES[i];
+  Object.entries(P).forEach(([k, a]) => a.el.hidden = k !== ln.who);
+  P[ln.who].jump(true);
+  $('#dlgName').textContent = NAMES[ln.who];
+  $('#dlgStep').textContent = `${i + 1}/${LINES.length}`;
+  $('#go2').textContent = i === LINES.length - 1 ? 'Continue' : 'Next';
+  // reading time after the line finishes typing; longer while the map or the rules are still lighting up
+  const chars = ln.segs.reduce((n, s) => n + (typeof s === 'string' ? s : s.code).length, 0);
+  const extra = ln.act === 'map' ? 2200 : ln.act === 'rules' ? 1600 : 0;
+  typeSegs($('#dlgText'), ln.segs, () => autoSchedule(advanceMission, 2000 + chars * 45 + extra));
+  if (ln.act === 'map') lightMap();
+  if (ln.act === 'rules') lightRules();
+}
+function advanceMission(){
+  if (typing){ finishType(); return; }
+  sfx.click();
+  if (li >= LINES.length - 1){ goTo('start'); return; }
+  const next = LINES[li + 1];
+  if (next.page !== scene) goTo(next.page);   // that page's ENTER shows its first line
+  else showLine(li + 1);
+}
+function mountDialog(page){ document.querySelector(`.dialog-slot[data-slot="${page}"]`).appendChild($('#dialog')); }
+$('#dialog').addEventListener('click', e => { if (e.target.closest('#go2')) return; advanceMission(); });
+$('#go2').addEventListener('click', advanceMission);
+
+/* ---------- start: countdown & level 1 ---------- */
+let started = false;
+function fireworks(){ for (let k = 0; k < 6; k++) setTimeout(() => burst(innerWidth * (.15 + Math.random() * .7), innerHeight * (.2 + Math.random() * .35), 45, 1.2), k * 200); }
+function shake(){ const g = $('#game'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); }
+function countdown(seq, done){
+  const ov = $('#count'), sp = ov.querySelector('span'); ov.hidden = false; let i = 0;
+  (function nx(){
+    if (i >= seq.length){ ov.hidden = true; done(); return; }
+    const v = seq[i++]; sp.textContent = v; sp.style.animation = 'none'; void sp.offsetWidth; sp.style.animation = '';
+    if (v === 'GO!'){ sfx.go(); shake(); fireworks(); } else sfx.count();
+    setTimeout(nx, v === 'GO!' ? 650 : 760);
+  })();
+}
+function typeTerm(){
+  const code = $('#tcode'), out = $('#tout'), caret = $('#caret');
+  const src = 'print("سلام دنیا")'; code.textContent = ''; out.textContent = '';
+  let i = 0;
+  const finish = () => {
+    code.innerHTML = '<span class="fn">print</span>(<span class="str">"سلام دنیا"</span>)';
+    setTimeout(() => {
+      caret.remove(); out.innerHTML = '<bdi dir="rtl">سلام دنیا</bdi><span class="caret"></span>';
+      sfx.coin(); const [x, y] = centerOf(out); burst(x, y, 26, .8);
+      $('#lnote').hidden = false;
+      levelDone = true;
+      autoGoWorkshop();
+    }, reduced ? 0 : 450);
+  };
+  if (reduced){ finish(); return; }
+  const tt = setInterval(() => { i++; code.textContent = src.slice(0, i); sfx.tick(); if (i >= src.length){ clearInterval(tt); finish(); } }, 70);
+}
+function onStart(){
+  if (started) return; started = true; autoCancel(); sfx.click();
+  $('#startBtn').hidden = true;
+  L.forEach((a, i) => { setTimeout(() => a.jump(true), i * 120); a.run = true; });
+  countdown(['3', '2', '1', 'GO!'], () => {
+    L.forEach((a, i) => { a.run = false; setTimeout(() => a.jump(i > 0), i * 110); });
+    setBar(100);
+    const lv = $('#level'); lv.hidden = false; typeTerm();
+  });
+}
+$('#startBtn').addEventListener('click', onStart);
+$('#replay').addEventListener('click', () => { stopGoCountdown(); goTo('welcome'); });
+
+/* ---------- hand-off to the workshop page ---------- */
+const WORKSHOP_URL = 'workshop.html#0';
+let levelDone = false, goTick = null;
+function enterWorkshop(){ stopGoCountdown(); sfx.go(); wipe(() => { location.href = WORKSHOP_URL; }); }
+function stopGoCountdown(){ clearInterval(goTick); goTick = null; $('#goHint').hidden = true; }
+// in auto-play, open the workshop a few seconds after level 1 is shown (Stop cancels it)
+function autoGoWorkshop(){
+  stopGoCountdown();
+  if (!autoOn || !levelDone || scene !== 'start') return;
+  let left = 6; const hint = $('#goHint');
+  const show = () => { hint.textContent = `opening in ${left}...`; hint.hidden = false; };
+  show();
+  goTick = setInterval(() => { if (!autoOn){ stopGoCountdown(); return; } left--; if (left <= 0) enterWorkshop(); else show(); }, 1000);
+}
+$('#enterWs').addEventListener('click', e => { e.preventDefault(); enterWorkshop(); });
+
+/* ---------- global controls ---------- */
+$('#go1').addEventListener('click', () => { sfx.click(); goTo('mission'); });
+// Exit skips the rest of the intro and opens the workshop page
+$('#exitBtn').addEventListener('click', () => { autoCancel(); enterWorkshop(); });
+function advance(){
+  if (busy) return;
+  if (scene === 'welcome'){ sfx.click(); goTo('mission'); }
+  else if (scene === 'mission' || scene === 'rules') advanceMission();
+  else if (!started) onStart();
+  else if (levelDone) enterWorkshop();
+}
+function toggleFS(){
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else { const p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(() => {}); }
+  } catch (e) {}
+}
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const onBtn = e.target.closest && e.target.closest('button');
+  if ((e.key === 'Enter' || e.key === ' ') && onBtn) return;
+  if (['Enter', ' ', 'PageDown', 'ArrowRight', 'ArrowLeft'].includes(e.key)){ e.preventDefault(); advance(); }
+  else if (e.code === 'KeyF') toggleFS();
+  else if (e.code === 'KeyM') soundBtn.click();
+  else if (e.code === 'KeyP') setAuto(!autoOn);
+  else if (scene === 'welcome' && (e.key === '+' || e.key === '=')) adjLobby(60);
+  else if (scene === 'welcome' && (e.key === '-' || e.key === '_')) adjLobby(-60);
+});
+
+/* ================= MAIN LOOP ================= */
+const allActors = () => [...Object.values(W), ...L, ...Object.values(P), mapChef];
+function layout(){ computeScale(); initStars(); initFx(); allActors().forEach(a => a.size()); fitNow(); }
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); });
+initStars(); initFx();
+
+let last = performance.now(), lastSprinkle = 0;
+function loop(t){
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  drawStars(t, dt);
+  if (scene === 'welcome' && !reduced && t - lastSprinkle > 120){ lastSprinkle = t; sprinkle(party.getBoundingClientRect()); }
+  drawFx(dt);
+  const act = scene === 'welcome' ? Object.values(W) : scene === 'mission' ? [...Object.values(P), mapChef] : scene === 'rules' ? Object.values(P) : L;
+  act.forEach(a => a.update(t, dt));
+  requestAnimationFrame(loop);
+}
+setBar(BAR.welcome);
+ENTER.welcome();
+fitNow();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNow);
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
