@@ -153,7 +153,7 @@ print(len("پیتزا مخصوص"))`, out: "5\n11" },
 second = "مخصوص"
 print(first + " " + second)`, out: "پیتزا مخصوص" },
         { term: "upper / strip", title: "متدهای متن = ابزارهای تمیز کردن متن", en: "String methods",
-          what: "متد کاری است که با نقطه روی یک متن انجام می‌دهیم: <code>upper()</code> حروف انگلیسی را بزرگ می‌کند و <code>lower()</code> کوچک، <code>strip()</code> فاصله‌های اضافه‌ی اول و آخر را پاک می‌کند و <code>replace()</code> یک تکه را با تکه‌ی دیگر عوض می‌کند.",
+          what: "نقطه یعنی «از داخلِ این»: <code>dish.upper()</code> یعنی از ابزارهای خودِ <code>dish</code>، <code>upper</code> را اجرا کن. به تابعی که این‌طور به یک نوع داده چسبیده و با نقطه صدا زده می‌شود، <b>متد</b> (method) می‌گویند. چند متد متن: <code>upper()</code> حروف انگلیسی را بزرگ می‌کند و <code>lower()</code> کوچک، <code>strip()</code> فاصله‌های اضافه‌ی اول و آخر را پاک می‌کند و <code>replace()</code> یک تکه را با تکه‌ی دیگر عوض می‌کند.",
           life: ["🧽", "گارسون اسم غذا را روی فیش تمیز و خوانا می‌نویسد: فاصله‌های اضافه را حذف می‌کند و اگر لازم باشد درشت می‌نویسد."],
           code: C`dish = "  pasta  "
 print(dish.strip())
@@ -259,23 +259,26 @@ if pizza and drink:
           what: "حلقه چند خط کد را بارها اجرا می‌کند. خط‌هایی که تکرار می‌شوند، تورفته‌اند (مثل if).",
           life: ["🍔", "سرآشپز می‌گوید «سه تا همبرگر کباب کن». یک دستور داده، ولی آشپز سه بار همان کار را تکرار می‌کند."],
           code: C`for i in range(3):
-    print("یک همبرگر کباب شد")`, out: "یک همبرگر کباب شد\nیک همبرگر کباب شد\nیک همبرگر کباب شد" },
-        { term: "for و range", title: "for = به تعداد مشخص", en: "for loop",
-          what: "range(3) یعنی سه بار، با شماره‌های ۰، ۱ و ۲. متغیر i در هر دور شماره‌ی همان دور را نگه می‌دارد.",
+    print("یک همبرگر کباب شد")`, out: "یک همبرگر کباب شد\nیک همبرگر کباب شد\nیک همبرگر کباب شد" ,
+          note: "این‌جا فقط ببین که یک خط سه بار اجرا شد. <code>range</code> و <code>for</code> را در کارت‌های بعد، یکی‌یکی می‌بینیم." },
+        { term: "range", title: "range = یک ردیف عدد", en: "range()",
+          what: "range یک ردیف عدد پشت سر هم می‌سازد. <code>range(5)</code> یعنی ۰ تا ۴. <code>range(1, 5)</code> از ۱ شروع می‌کند و <b>قبل از</b> ۵ می‌ایستد؛ خود عدد پایان حساب نمی‌شود. عدد سوم هم <b>گام</b> (step) است: <code>range(0, 10, 2)</code> یعنی ۰، ۲، ۴، ۶، ۸.",
+          life: ["🎫", "دستگاه نوبت‌دهی رستوران شماره‌ها را پشت سر هم می‌دهد. «سفارش‌های ۱ تا قبل از ۵» یعنی ۱، ۲، ۳ و ۴؛ خود ۵ جزوشان نیست."],
+          code: C`print(list(range(5)))
+print(list(range(1, 5)))
+print(list(range(0, 10, 2)))`, out: "[0, 1, 2, 3, 4]\n[1, 2, 3, 4]\n[0, 2, 4, 6, 8]",
+          note: "<code>list(...)</code> این‌جا فقط برای این است که عددها را یک‌جا ببینیم؛ لیست را در درس ۵ کامل می‌بینیم. range خودش چیزی را تکرار نمی‌کند، فقط عدد می‌سازد. تکرار کارِ for است." },
+        { term: "for و range", title: "for = به تعداد مشخص", en: "for loop with range()",
+          what: "for روی عددهایی که range ساخته می‌چرخد. <code>for i in range(3)</code> یعنی سه دور؛ در هر دور، i شماره‌ی همان دور را نگه می‌دارد: ۰، ۱ و ۲. وقتی فقط «چند بار» مهم است، از این استفاده می‌کنیم.",
           life: ["🧅", "«سه تا پیاز خرد کن»: آشپز در ذهنش می‌شمرد پیاز اول، دوم، سوم. فقط پایتون از صفر می‌شمارد."],
           code: C`for i in range(3):
     print("پیاز شماره", i)`, out: "پیاز شماره 0\nپیاز شماره 1\nپیاز شماره 2" },
-        { term: "range(شروع, پایان)", title: "از کجا تا کجا", en: "range()",
-          what: "range(1, 5) از ۱ شروع می‌کند و <b>قبل از</b> ۵ می‌ایستد. خود عدد پایان حساب نمی‌شود.",
-          life: ["🎫", "«سفارش‌های شماره‌ی ۱ تا قبل از ۵ را آماده کن»: یعنی سفارش‌های ۱، ۲، ۳ و ۴. خود ۵ جزوشان نیست."],
-          code: C`for n in range(1, 5):
-    print("سفارش", n)`, out: "سفارش 1\nسفارش 2\nسفارش 3\nسفارش 4" ,
-          note: "یک عدد سوم هم می‌شود داد، به اسم <b>گام</b> (step): <code>range(0, 10, 2)</code> یعنی ۰، ۲، ۴، ۶، ۸." },
         { term: "for روی چیزها", title: "for = برای هر کدام از …", en: "Looping over items",
-          what: "for می‌تواند روی یک لیست یا متن بچرخد و هر بار یکی از اعضا را بدهد.",
+          what: "for می‌تواند مستقیم روی یک لیست یا متن بچرخد و هر دور یکی از اعضا را بدهد؛ بدون شماره و بدون range.",
           life: ["🥤", "«برای هر میز یک پارچ آب ببر»: گارسون یکی‌یکی سراغ میزها می‌رود."],
           code: C`for table in ["میز ۱", "میز ۲", "میز ۳"]:
-    print("آب برای", table)`, out: "آب برای میز ۱\nآب برای میز ۲\nآب برای میز ۳" },
+    print("آب برای", table)`, out: "آب برای میز ۱\nآب برای میز ۲\nآب برای میز ۳",
+          note: "فرقش با <code>for … in range</code>: آن‌جا هر دور یک <b>عدد</b> دستت است و فقط «چند بار» مهم است؛ این‌جا هر دور <b>خودِ عضو</b> دستت است. قاعده‌ی ساده: «چند بار …» ← range؛ «برای هر کدام از …» ← مستقیم روی خود لیست." },
         { term: "while", title: "while = تا وقتی که …", en: "while loop",
           what: "while تا وقتی شرطش درست است تکرار می‌کند. داخل حلقه باید چیزی عوض شود تا یک روز شرط غلط شود.",
           life: ["🍽️", "«تا وقتی بشقاب پر روی پیشخوان مانده، سرو کن.» هر بار یک بشقاب کم می‌شود تا پیشخوان خالی شود و کار تمام شود."],
@@ -329,13 +332,14 @@ print(menu)`, out: "['پیتزا', 'پاستا', 'سالاد']" },
 print(menu[0])
 print(menu[-1])`, out: "پیتزا\nسالاد" },
         { term: "append / remove", title: "اضافه و حذف", en: "List methods",
-          what: "append یک عضو به آخر لیست اضافه می‌کند. remove یک عضو را با اسمش حذف می‌کند.",
+          what: "append یک عضو به آخر لیست اضافه می‌کند. remove یک عضو را با اسمش حذف می‌کند. هر دو <b>متد</b>ِ لیست‌اند؛ برای همین با نقطه بعد از اسم لیست می‌آیند: <code>menu.append(...)</code>.",
           life: ["🖍️", "منوی روی تخته: غذای تازه را به آخرش اضافه می‌کنی و غذایی که تمام شده را پاک می‌کنی."],
           code: C`menu = ["پیتزا", "پاستا"]
 menu.append("سوپ")
 menu.remove("پاستا")
-print(menu)`, out: "['پیتزا', 'سوپ']" },
-        { term: "insert / pop / del", title: "اضافه و حذف با شماره‌ی خانه", en: "insert(), pop() and del",
+print(menu)`, out: "['پیتزا', 'سوپ']" ,
+          note: "تابع با پرانتز صدا زده می‌شود و چیز را داخلش می‌گذاری: <code>len(menu)</code>. متد بعد از نقطه می‌آید: <code>menu.append(\"سوپ\")</code>. هر نوع داده متدهای خودش را دارد؛ عدد مثلاً <code>append</code> ندارد و <code>count.append(...)</code> خطای AttributeError می‌دهد." },
+        { term: "insert / pop / del", practice: true, title: "اضافه و حذف با شماره‌ی خانه", en: "insert(), pop() and del",
           what: "<code>insert(i, x)</code> چیزی را در خانه‌ی شماره‌ی i می‌گذارد. <code>pop(i)</code> خانه‌ی i را برمی‌دارد و تحویل می‌دهد؛ بدون عدد، آخری را. <code>del</code> خانه را حذف می‌کند و چیزی تحویل نمی‌دهد.",
           life: ["🧾", "فیش فوری را اول ریل آویزان می‌کنی (insert)، فیش اول را برمی‌داری و به آشپز می‌دهی (pop)، و فیش لغوشده را دور می‌اندازی (del)."],
           code: C`menu = ["پیتزا", "پاستا", "سالاد"]
@@ -402,7 +406,7 @@ print(order["count"])`, out: "پیتزا\n2" },
 order["count"] = 3
 order["drink"] = "دوغ"
 print(order)`, out: "{'dish': 'پیتزا', 'count': 3, 'drink': 'دوغ'}" },
-        { term: "get", title: "get = درخواست بدون دردسر", en: "get() method",
+        { term: "get", practice: true, title: "get = درخواست بدون دردسر", en: "get() method",
           what: "اگر کلیدی وجود نداشته باشد، [ ] خطا می‌دهد. get خطا نمی‌دهد و یک مقدار پیش‌فرض برمی‌گرداند.",
           life: ["🍰", "«اگر دسر داریم بیاور، نداریم هم اشکال ندارد.»"],
           code: C`order = {"dish": "پیتزا"}
@@ -474,9 +478,9 @@ tea(3)`, out: "چای با 1 قند\nچای با 3 قند" },
     8: {
       intro: {
         title: "این بخش درباره‌ی چیست؟",
-        what: "<b>خطا (Error)</b> یعنی آشپز (پایتون) جایی از دستور را نفهمیده یا نتوانسته انجامش بدهد، و کار همان‌جا متوقف می‌شود. <b>try/except</b> یعنی از قبل نقشه‌ی جایگزین داشته باشی: «اگر کباب تمام شد، به‌جایش جوجه پیشنهاد بده».",
+        what: "<b>خطا</b> (Error) یعنی آشپز (پایتون) جایی از دستور را نفهمیده یا نتوانسته انجامش بدهد، و کار همان‌جا متوقف می‌شود. پیغام خطا می‌گوید <b>چه شده</b> و <b>در کدام خط</b>؛ کافی است بلد باشی بخوانی‌اش.",
         why: "در هر آشپزخانه‌ای هر روز اتفاق پیش‌بینی‌نشده می‌افتد؛ برنامه‌نویس‌های حرفه‌ای هم هر روز خطا می‌گیرند. پیغام خطا دقیقاً می‌گوید کجا و چه شده. برنامه‌ی خوب، مثل رستوران خوب، با یک اتفاق ساده تعطیل نمی‌شود.",
-        visual: { type: "branch", q: "try: سفارش را بپز. مشکلی پیش آمد؟", yes: "except: نقشه‌ی جایگزین", no: "غذا سرو می‌شود" },
+        visual: { type: "flow", steps: ["▶ کد اجرا شد", "✋ خطا: کار متوقف شد", "🔎 پیغام را از پایین بخوان", "🛠 درستش کن"] },
       },
       items: [
         { term: "خطا", title: "خطا = آشپز دست نگه می‌دارد", en: "Error (exception)",
@@ -501,14 +505,14 @@ print(dsh)`,
           life: ["🔥", "فیش درست و خوانا بود و پخت شروع شد، ولی وسط کار گاز قطع شد."],
           code: C`count = int("دو")`,
           out: "ValueError: invalid literal for int() with base 10: 'دو'" },
-        { term: "try / except", title: "try = امتحان کن، except = نقشه‌ی جایگزین", en: "Exception handling",
+        { term: "try / except", practice: true, title: "try = امتحان کن، except = نقشه‌ی جایگزین", en: "Exception handling",
           what: "کدی که ممکن است خطا بدهد را داخل try می‌گذاری. اگر خطا شد، به‌جای از کار افتادن، بخش except اجرا می‌شود.",
           life: ["🔁", "«اگر کباب تمام شده بود، به‌جایش جوجه پیشنهاد بده.» رستوران به خاطر یک غذای تمام‌شده تعطیل نمی‌کند."],
           code: C`try:
     count = int("دو")
 except ValueError:
     print("لطفاً تعداد را با عدد بنویسید")`, out: "لطفاً تعداد را با عدد بنویسید" },
-        { term: "else / finally", title: "چند except، else و finally", en: "Multiple except, else and finally",
+        { term: "else / finally", practice: true, title: "چند except، else و finally", en: "Multiple except, else and finally",
           what: "برای هر نوع خطا می‌شود یک except جدا نوشت. <code>else</code> فقط وقتی اجرا می‌شود که خطایی پیش نیامده، و <code>finally</code> همیشه اجرا می‌شود؛ چه خطا باشد، چه نباشد.",
           life: ["🧯", "اگر مشتری تعداد را با حروف نوشت یک جواب، اگر گفت صفر نفر جواب دیگر؛ اگر همه‌چیز درست بود سهم هر نفر را بگو؛ و در هر حال فیش را ببند."],
           code: C`try:
@@ -522,7 +526,7 @@ else:
     print("سهم هر نفر:", share)
 finally:
     print("فیش بسته شد")`, out: "بین صفر نفر نمی‌شود تقسیم کرد\nفیش بسته شد" },
-        { term: "None", title: "None = بشقاب خالی", en: "None (no value)",
+        { term: "None", practice: true, title: "None = بشقاب خالی", en: "None (no value)",
           what: "None یعنی «مقداری وجود ندارد». تابعی که return ندارد، None برمی‌گرداند.",
           life: ["🍽️", "بشقاب خالی روی میز: بشقاب هست، ولی غذایی داخلش نیست."],
           code: C`dessert = None
@@ -567,6 +571,13 @@ print("تعداد سفارش‌ها:", len(lines))`, out: "تعداد سفارش
           code: C`import json
 order = {"dish": "پیتزا", "paid": True}
 print(json.dumps(order, ensure_ascii=False))`, out: "{\"dish\": \"پیتزا\", \"paid\": true}" },
+        { term: "true / null", title: "پایتون ↔ JSON: چه چیزی چه می‌شود؟", en: "Python ↔ JSON types",
+          what: "وقتی داده‌ی پایتون JSON می‌شود، بعضی چیزها شکلشان عوض می‌شود: دیکشنری ← <code>{ }</code>، لیست ← <code>[ ]</code>، <code>True</code> و <code>False</code> ← <code>true</code> و <code>false</code>، <code>None</code> ← <code>null</code>، و متن همیشه با گیومه‌ی دوتایی.",
+          life: ["🌐", "مثل ترجمه‌ی منو برای مشتری خارجی: غذاها همان‌اند، فقط به زبان دیگری نوشته می‌شوند."],
+          code: C`import json
+order = {"dish": 'پیتزا', "extras": ["قارچ", "پنیر"], "paid": True, "note": None}
+print(json.dumps(order, ensure_ascii=False))`, out: "{\"dish\": \"پیتزا\", \"extras\": [\"قارچ\", \"پنیر\"], \"paid\": true, \"note\": null}",
+          note: "<code>'پیتزا'</code> را با گیومه‌ی تکی نوشتیم، ولی در JSON با گیومه‌ی دوتایی آمد." },
         { term: "dumps / loads", title: "بسته‌بندی برای پیک و باز کردن بسته", en: "Serialization (dumps / loads)",
           what: "json.dumps دیکشنری را به متن JSON تبدیل می‌کند (برای ذخیره یا فرستادن). json.loads متن JSON را دوباره به دیکشنری تبدیل می‌کند.",
           life: ["🛵", "بسته‌بندی غذا برای پیک (dumps) و باز کردن بسته در خانه‌ی مشتری (loads)."],
@@ -574,6 +585,27 @@ print(json.dumps(order, ensure_ascii=False))`, out: "{\"dish\": \"پیتزا\", 
 text = '{"dish": "پاستا", "count": 2}'
 order = json.loads(text)
 print(order["count"] + 1)`, out: "3" },
+        { term: "JSON تودرتو", title: "خواندن یک سفارش آنلاین", en: "Nested JSON",
+          what: "JSON واقعی معمولاً تودرتوست: دیکشنری‌ای که داخلش لیست است، و داخل لیست دیکشنری. برای رسیدن به داده قدم‌به‌قدم جلو می‌رویم: اول کلید، بعد شماره‌ی خانه، بعد کلید بعدی.",
+          life: ["🛵", "سفارشی که اپ سفارش غذا برای رستوران می‌فرستد: اسم مشتری و فهرست غذاها، هر کدام با تعداد و قیمت."],
+          code: C`import json
+text = '{"customer": "سارا", "items": [{"name": "پیتزا", "qty": 2, "price": 185000}, {"name": "دوغ", "qty": 1, "price": 25000}]}'
+order = json.loads(text)
+print(order["items"][0]["name"])
+
+total = 0
+for item in order["items"]:
+    total = total + item["qty"] * item["price"]
+print("جمع:", total)`, out: "پیتزا\nجمع: 395000",
+          note: "<code>order[\"items\"][0][\"name\"]</code> را از چپ بخوان: از سفارش، فهرست غذاها؛ از فهرست، خانه‌ی صفر؛ از آن غذا، اسمش." },
+        { term: "indent / ensure_ascii", title: "JSON خوانا و فارسی", en: "Pretty printing (indent, ensure_ascii)",
+          what: "بدون <code>ensure_ascii=False</code>، حروف فارسی به شکل کدهایی مثل <code>پ</code> نوشته می‌شوند؛ با آن، همان «پیتزا» می‌ماند. <code>indent=2</code> هم JSON را خط‌به‌خط و مرتب نشان می‌دهد.",
+          life: ["🧾", "فیش مرتب و خوانا برای آشپز، به‌جای یک خط درهم و رمزی."],
+          code: C`import json
+order = {"dish": "پیتزا", "count": 2}
+print(json.dumps(order))
+print(json.dumps(order, ensure_ascii=False, indent=2))`, out: "{\"dish\": \"\\u067e\\u06cc\\u062a\\u0632\\u0627\", \"count\": 2}\n{\n  \"dish\": \"پیتزا\",\n  \"count\": 2\n}",
+          note: "برای فارسی تقریباً همیشه <code>ensure_ascii=False</code> را بنویس." },
         { term: "dump / load", title: "JSON در فایل", en: "json.dump() and json.load()",
           what: "<code>json.dump</code> داده را مستقیم در یک فایل JSON می‌نویسد و <code>json.load</code> آن را از فایل می‌خواند و دوباره دیکشنری یا لیست تحویل می‌دهد. s آخر را ندارند، چون با فایل کار می‌کنند، نه با متن.",
           life: ["🗄️", "فرم سفارش آنلاین را در بایگانی می‌گذاری و فردا همان فرم را از بایگانی بیرون می‌آوری."],
@@ -586,6 +618,13 @@ with open("shopping.json", "w", encoding="utf-8") as f:
 with open("shopping.json", encoding="utf-8") as f:
     data = json.load(f)
 print(data[0]["item"])`, out: "آرد" },
+        { term: "JSONDecodeError", title: "JSON نامعتبر", en: "Invalid JSON (JSONDecodeError)",
+          what: "JSON قانون‌هایش را سخت می‌گیرد. گیومه‌ی تکی، یا ویرگول اضافه بعد از آخرین عضو، خطای <code>JSONDecodeError</code> می‌دهد؛ چیزی که در پایتون مجاز است، در JSON مجاز نیست.",
+          life: ["📋", "فرم سفارش آنلاین: اگر یک خانه را با شکل اشتباه پر کنی، فرم قبول نمی‌شود."],
+          code: C`import json
+text = "{'dish': 'پیتزا'}"
+order = json.loads(text)`, out: "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+          note: "درستش این است: <code>'{\"dish\": \"پیتزا\"}'</code>؛ کلید و متن هر دو با گیومه‌ی دوتایی." },
       ],
     },
 
@@ -637,6 +676,178 @@ print("ساعت ثبت سفارش:", now.strftime("%H:%M"))`, out: "امروز: 
 
 import emoji
 print(emoji.emojize(":thumbs_up:"))`, out: "👍" },
+      ],
+    },
+
+    // ================================================================ 11 (project)
+    11: {
+      project: true,   // cards are labelled «قدم X از Y» instead of «مفهوم X از Y»
+      intro: {
+        title: "این بخش درباره‌ی چیست؟",
+        what: "یک پروژه‌ی کوچک که همه‌ی چیزهایی را که یاد گرفتیم کنار هم می‌گذارد: متغیر، لیست و دیکشنری، حلقه، شرط، تابع، ماژول و <b>input</b>. قدم‌به‌قدم می‌سازیمش؛ هر قدم کد قبلی را کمی بزرگ‌تر می‌کند.",
+        why: "",
+        visual: { type: "flow", steps: ["📋 خرج‌ها", "➕ جمع کل", "🏆 گران‌ترین", "💰 مقایسه با بودجه"] },
+      },
+      items: [
+        { term: "نقشه", title: "اول نقشه، بعد کد", en: "Planning with comments",
+          what: "برنامه‌نویس‌ها قبل از کد زدن، کار را به چند قدم کوچک می‌شکنند. ما قدم‌ها را به‌صورت کامنت می‌نویسیم؛ پایتون آن‌ها را اجرا نمی‌کند، ولی راه را به ما نشان می‌دهد.",
+          life: ["🗺️", "قبل از سفر، مسیر را روی نقشه علامت می‌زنی؛ بعد راه می‌افتی."],
+          code: C`# دفترچه‌ی خرج هفته
+# ۱. عنوان و تاریخ امروز را چاپ کن
+# ۲. خرج‌ها را یکی‌یکی چاپ کن
+# ۳. جمع کل را حساب کن
+# ۴. گران‌ترین خرج را پیدا کن
+# ۵. خرج‌های پرخرج را جدا کن
+# ۶. بودجه را بپرس و نتیجه را بگو`, out: "(فقط نقشه است؛ چیزی چاپ نمی‌شود)",
+          note: "هر قدمِ این نقشه، یکی از کارت‌های بعدی است." },
+        { term: "date", title: "عنوان و تاریخ گزارش", en: "Imports and output",
+          what: "از ماژول <code>datetime</code> ابزار <code>date</code> را برمی‌داریم و بالای گزارش، عنوان و تاریخ امروز را چاپ می‌کنیم.",
+          life: ["🗓️", "بالای هر گزارش یا فاکتور، تاریخش نوشته می‌شود."],
+          code: C`from datetime import date
+
+print("📒 گزارش خرج هفته")
+print("تاریخ:", date.today())`, out: "📒 گزارش خرج هفته\nتاریخ: 2026-03-21   ← (تاریخِ همان روز)" },
+        { term: "list + for", title: "لیست خرج‌ها", en: "List of dictionaries + for loop",
+          what: "هر خرج یک دیکشنری است با دو کلید: <code>item</code> (چه چیزی) و <code>amount</code> (چقدر). همه‌ی خرج‌ها در یک لیست می‌روند و با یک <code>for</code> یکی‌یکی چاپ می‌شوند.",
+          life: ["🧾", "مثل رسیدهای هفته که روی هم گذاشته‌ای و یکی‌یکی نگاهشان می‌کنی."],
+          code: C`expenses = [
+    {"item": "کرایه‌ی تاکسی", "amount": 120000},
+    {"item": "کتاب", "amount": 250000},
+    {"item": "قهوه", "amount": 60000},
+    {"item": "شارژ موبایل", "amount": 100000},
+    {"item": "سینما", "amount": 180000},
+]
+
+for e in expenses:
+    item = e["item"]
+    amount = e["amount"]
+    print(f"- {item}: {amount:,} تومان")`, out: "- کرایه‌ی تاکسی: 120,000 تومان\n- کتاب: 250,000 تومان\n- قهوه: 60,000 تومان\n- شارژ موبایل: 100,000 تومان\n- سینما: 180,000 تومان",
+          note: "<code>{amount:,}</code> یعنی عدد را با <b>جداکننده‌ی هزارگان</b> چاپ کن: <code>120000</code> می‌شود <code>120,000</code>. فقط یک ویرگول بعد از دو نقطه، داخل آکولادِ f-string. خودِ عدد عوض نمی‌شود؛ فقط شکل چاپش." },
+        { term: "total", title: "جمع کل", en: "Accumulator variable",
+          what: "متغیر <code>total</code> با صفر شروع می‌شود و در هر دور حلقه، مبلغ آن خرج به آن اضافه می‌شود. آخر حلقه، <code>total</code> جمع همه است.",
+          life: ["🐷", "قلک: هر روز پولی داخلش می‌اندازی و آخر هفته می‌شماری چقدر شده."],
+          code: C`expenses = [
+    {"item": "کرایه‌ی تاکسی", "amount": 120000},
+    {"item": "کتاب", "amount": 250000},
+    {"item": "قهوه", "amount": 60000},
+    {"item": "شارژ موبایل", "amount": 100000},
+    {"item": "سینما", "amount": 180000},
+]
+
+total = 0
+for e in expenses:
+    item = e["item"]
+    amount = e["amount"]
+    print(f"- {item}: {amount:,} تومان")
+    total = total + amount
+
+print(f"جمع کل: {total:,} تومان")`, out: "- کرایه‌ی تاکسی: 120,000 تومان\n- کتاب: 250,000 تومان\n- قهوه: 60,000 تومان\n- شارژ موبایل: 100,000 تومان\n- سینما: 180,000 تومان\nجمع کل: 710,000 تومان" },
+        { term: "def", title: "تابعِ جمع", en: "Function with return",
+          what: "کار جمع زدن را در تابع <code>total_of</code> می‌گذاریم. لیست را می‌گیرد و جمع را با <code>return</code> تحویل می‌دهد؛ هر جا لازم شد، فقط صدایش می‌زنیم.",
+          life: ["🧮", "ماشین‌حساب: عددها را می‌دهی، جمع را تحویل می‌گیری."],
+          code: C`def total_of(expenses):
+    total = 0
+    for e in expenses:
+        total = total + e["amount"]
+    return total
+
+expenses = [
+    {"item": "کرایه‌ی تاکسی", "amount": 120000},
+    {"item": "کتاب", "amount": 250000},
+    {"item": "قهوه", "amount": 60000},
+    {"item": "شارژ موبایل", "amount": 100000},
+    {"item": "سینما", "amount": 180000},
+]
+
+total = total_of(expenses)
+print(f"جمع کل: {total:,} تومان")`, out: "جمع کل: 710,000 تومان" },
+        { term: "if", title: "گران‌ترین خرج", en: "Finding the maximum with if",
+          what: "دو متغیر «بزرگ‌ترینِ تا این‌جا» را نگه می‌دارند. در هر دور، اگر مبلغ این خرج بیشتر بود، جای قبلی را می‌گیرد.",
+          life: ["🏆", "مسابقه‌ی پرش: هر کس بالاتر پرید، رکورد به اسم او می‌شود."],
+          code: C`expenses = [
+    {"item": "کرایه‌ی تاکسی", "amount": 120000},
+    {"item": "کتاب", "amount": 250000},
+    {"item": "قهوه", "amount": 60000},
+    {"item": "شارژ موبایل", "amount": 100000},
+    {"item": "سینما", "amount": 180000},
+]
+
+biggest_item = ""
+biggest_amount = 0
+for e in expenses:
+    if e["amount"] > biggest_amount:
+        biggest_amount = e["amount"]
+        biggest_item = e["item"]
+
+print(f"گران‌ترین خرج: {biggest_item} ({biggest_amount:,} تومان)")`, out: "گران‌ترین خرج: کتاب (250,000 تومان)",
+          note: "<code>max</code> هم هست، ولی این‌جا با حلقه و <code>if</code> خودمان پیدا کردیم تا ببینیم پیدا کردن بزرگ‌ترین از درون چطور کار می‌کند." },
+        { term: "append", title: "خرج‌های پرخرج", en: "Filtering into a new list",
+          what: "یک لیست خالی می‌سازیم و هر خرجی که بیشتر از ۱۵۰ هزار تومان بود، با <code>append</code> به آن اضافه می‌کنیم.",
+          life: ["🔍", "از بین رسیدها، فقط گران‌ها را جدا می‌کنی تا ببینی پولت کجا رفته."],
+          code: C`expenses = [
+    {"item": "کرایه‌ی تاکسی", "amount": 120000},
+    {"item": "کتاب", "amount": 250000},
+    {"item": "قهوه", "amount": 60000},
+    {"item": "شارژ موبایل", "amount": 100000},
+    {"item": "سینما", "amount": 180000},
+]
+
+pricey = []
+for e in expenses:
+    if e["amount"] > 150000:
+        pricey.append(e["item"])
+
+print("خرج‌های پرخرج:", pricey)
+print("تعداد:", len(pricey))`, out: "خرج‌های پرخرج: ['کتاب', 'سینما']\nتعداد: 2" },
+        { term: "input", title: "بودجه و برنامه‌ی کامل", en: "Putting it all together",
+          what: "حالا همه‌ی تکه‌ها کنار هم: بودجه را با <code>input</code> می‌پرسیم، با <code>int</code> به عدد تبدیل می‌کنیم، و با <code>if</code> و <code>else</code> می‌گوییم چقدر باقی مانده یا چقدر بیشتر خرج شده.",
+          life: ["💰", "آخر هفته، خرج‌هایت را با بودجه‌ای که گذاشته بودی مقایسه می‌کنی."],
+          code: C`from datetime import date
+
+def total_of(expenses):
+    total = 0
+    for e in expenses:
+        total = total + e["amount"]
+    return total
+
+expenses = [
+    {"item": "کرایه‌ی تاکسی", "amount": 120000},
+    {"item": "کتاب", "amount": 250000},
+    {"item": "قهوه", "amount": 60000},
+    {"item": "شارژ موبایل", "amount": 100000},
+    {"item": "سینما", "amount": 180000},
+]
+
+print("📒 گزارش خرج هفته")
+print("تاریخ:", date.today())
+
+for e in expenses:
+    item = e["item"]
+    amount = e["amount"]
+    print(f"- {item}: {amount:,} تومان")
+
+total = total_of(expenses)
+print(f"جمع کل: {total:,} تومان")
+
+biggest_item = ""
+biggest_amount = 0
+pricey = []
+for e in expenses:
+    if e["amount"] > biggest_amount:
+        biggest_amount = e["amount"]
+        biggest_item = e["item"]
+    if e["amount"] > 150000:
+        pricey.append(e["item"])
+
+print(f"گران‌ترین خرج: {biggest_item} ({biggest_amount:,} تومان)")
+print("خرج‌های پرخرج:", pricey)
+
+budget = int(input("بودجه‌ی این هفته چند تومان است؟ "))
+if total <= budget:
+    print(f"آفرین! {budget - total:,} تومان باقی ماند.")
+else:
+    print(f"مراقب باش! {total - budget:,} تومان بیشتر از بودجه خرج کردی.")`, out: "📒 گزارش خرج هفته\nتاریخ: 2026-03-21   ← (تاریخِ همان روز)\n- کرایه‌ی تاکسی: 120,000 تومان\n- کتاب: 250,000 تومان\n- قهوه: 60,000 تومان\n- شارژ موبایل: 100,000 تومان\n- سینما: 180,000 تومان\nجمع کل: 710,000 تومان\nگران‌ترین خرج: کتاب (250,000 تومان)\nخرج‌های پرخرج: ['کتاب', 'سینما']\nبودجه‌ی این هفته چند تومان است؟ 800000\nآفرین! 90,000 تومان باقی ماند.",
+          note: "یک بار با بودجه‌ی <code>800000</code> و یک بار با <code>500000</code> اجرا کن تا هر دو شاخه‌ی <code>if</code> را ببینی." },
       ],
     },
 
@@ -702,10 +913,10 @@ print(emoji.emojize(":thumbs_up:"))`, out: "👍" },
     // the «چرا لازمش داریم؟» box was removed on request; intro.why stays in the data, unused
   }
 
-  function renderCard(el, c, idx, total) {
+  function renderCard(el, c, idx, total, word) {
     el.className = "concept";
     el.innerHTML =
-      '<div class="c-head"><span class="c-count">مفهوم ' + fa(idx + 1) + " از " + fa(total) + '</span><span class="c-term">' + esc(c.term) + "</span></div>" +
+      '<div class="c-head"><span class="c-count">' + (idx < 0 ? "مفهوم بیشتر" : (word || "مفهوم") + " " + fa(idx + 1) + " از " + fa(total)) + '</span><span class="c-term">' + esc(c.term) + "</span></div>" +
       "<h3>" + esc(c.title) + "</h3>" +
       (c.en ? '<p class="c-en">اسم انگلیسی: <span dir="ltr" lang="en">' + esc(c.en) + "</span></p>" : "") +
       '<p class="c-what">' + c.what + "</p>" +
@@ -747,15 +958,25 @@ print(emoji.emojize(":thumbs_up:"))`, out: "👍" },
     var data = CONCEPTS[sec];
     if (!data) return [];
     var out = [{ t: "c-intro", intro: data.intro }];
-    data.items.forEach(function (c, i) { out.push({ t: "concept", card: c, idx: i, total: data.items.length }); });
+    var items = data.items.filter(function (c) { return !c.practice; });
+    var word = data.project ? "قدم" : "مفهوم";
+    items.forEach(function (c, i) { out.push({ t: "concept", card: c, idx: i, total: items.length, word: word }); });
     return out;
+  }
+
+  // cards marked practice: true are shown in the practice section, not in the lesson
+  function practiceBlocks(sec) {
+    var data = CONCEPTS[sec];
+    if (!data) return [];
+    return data.items.filter(function (c) { return c.practice; })
+      .map(function (c) { return { t: "concept", card: c, idx: -1, total: 0 }; });
   }
 
   function render(el, b) {
     if (b.t === "c-intro") renderIntro(el, b.intro);
-    else renderCard(el, b.card, b.idx, b.total);
+    else renderCard(el, b.card, b.idx, b.total, b.word);
   }
 
   window.CONCEPTS = CONCEPTS;
-  window.Concepts = { blocks: blocks, render: render };
+  window.Concepts = { blocks: blocks, practiceBlocks: practiceBlocks, render: render };
 })();

@@ -3,6 +3,12 @@
 (function () {
   "use strict";
 
+  // Sections hidden for presentation day; empty this list to bring them back.
+  var HIDDEN_SECTIONS = ["practice", "ai"];
+  var keep = window.LESSONS.filter(function (l) { return HIDDEN_SECTIONS.indexOf(l.key) < 0; });
+  window.LESSONS.length = 0;
+  Array.prototype.push.apply(window.LESSONS, keep);   // in place, so every reader of LESSONS sees the same list
+
   var L = window.LESSONS;
   // everything happens in place on this page: no full-screen editor button in the code boxes
   window.RUNNER_NO_EDITOR = true;

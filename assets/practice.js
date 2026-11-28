@@ -3,7 +3,7 @@
    out of lessons 1-10 and gathered here, grouped by lesson, in one section that comes after
    lesson 10 and before the AI section. Lessons themselves keep only the opening analogy and
    the concept cards.
-   Must load after lessons.js, live.js and explore.js, and before workshop.js. */
+   Must load after lessons.js, live.js, explore.js and concepts.js, and before workshop.js. */
 (function () {
   "use strict";
 
@@ -38,6 +38,9 @@
 
     var extra = EXTRA[key] || [];
     var group = [];
+    if (window.Concepts && window.Concepts.practiceBlocks) {                           // extra concept cards
+      group = group.concat(window.Concepts.practiceBlocks(key));
+    }
     moved.forEach(function (b) { if (b.optional) group.push(b); });                  // more examples
     extra.forEach(function (b) { if (b.t !== "quiz") group.push(b); });              // lines / tiles
     moved.forEach(function (b) { if (b.t === "predict" || isOperatorTip(b)) group.push(b); });  // guess (+ its tip)
