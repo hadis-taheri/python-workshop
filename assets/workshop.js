@@ -4,7 +4,10 @@
   "use strict";
 
   // Sections hidden for presentation day; empty this list to bring them back.
-  var HIDDEN_SECTIONS = ["practice", "ai"];
+  var HIDDEN_SECTIONS = ["practice"];
+  // Sections that show only their interactive (live) block for now: the AI section keeps
+  // just its prompt builder. Remove a key here to show the whole section again.
+  var ONLY_LIVE = ["ai"];
   var keep = window.LESSONS.filter(function (l) { return HIDDEN_SECTIONS.indexOf(l.key) < 0; });
   window.LESSONS.length = 0;
   Array.prototype.push.apply(window.LESSONS, keep);   // in place, so every reader of LESSONS sees the same list
@@ -163,8 +166,10 @@
       if (at < 0) at = blocks.length;
       Array.prototype.splice.apply(blocks, [at, 0].concat(insert));
     }
-    // concept-first: big-picture intro + one card per idea, right after the opening analogy
-    if (window.Concepts) {
+    if (ONLY_LIVE.indexOf(key) >= 0 && window.LIVE && window.LIVE[key]) {
+      blocks = [{ t: "live", spec: window.LIVE[key] }];
+    } else if (window.Concepts) {
+      // concept-first: big-picture intro + one card per idea, right after the opening analogy
       var cBlocks = window.Concepts.blocks(key);
       var cAt = blocks[0] && blocks[0].t === "hook" ? 1 : 0;
       Array.prototype.splice.apply(blocks, [cAt, 0].concat(cBlocks));
