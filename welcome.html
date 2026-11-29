@@ -963,7 +963,7 @@ const LEVELS = [
   { code: 'try',   fa: 'خطا و try/except' },
   { code: 'json',  fa: 'فایل و JSON' },
   { code: 'pip',   fa: 'ماژول و pip' },
-  { code: 'BOSS',  fa: 'پروژه: دفترچه‌ی خرج هفته', boss: true }
+  { code: 'BOSS',  fa: 'پروژه: ماشین‌حساب', boss: true }
 ];
 const map = $('#map');
 const pos = LEVELS.map((_, i) => [94 - i * (88 / (LEVELS.length - 1)), 54 + 26 * Math.sin(i * 1.05)]);
@@ -1003,7 +1003,7 @@ function lightRules(){ $$('.rule').forEach((r, i) => setTimeout(() => { r.classL
 const NAMES = { chef: 'CHEF', bot: 'BOT', snake: 'PY' };
 const LINES = [
   { who: 'chef',  segs: ['سلام! من سرآشپز رستوران پایتونم. اینجا کامپیوتر آشپزه، و تو بهش دستور پخت می‌دی.'] },
-  { who: 'chef',  segs: ['ماموریتت اینه: مرحله‌ها رو یکی‌یکی رد کنی تا برسی به غول آخر؛ یعنی ساختن اولین برنامه‌ی واقعی‌ات، «دفترچه‌ی خرج هفته».'], act: 'map' },
+  { who: 'chef',  segs: ['ماموریتت اینه: مرحله‌ها رو یکی‌یکی رد کنی تا برسی به غول آخر؛ یعنی ساختن اولین برنامه‌ی واقعی‌ات: یه «ماشین‌حساب».'], act: 'map' },
   { who: 'bot',   segs: ['منم دستیار هوش مصنوعی‌ام. یادت می‌دم چطور از من درست سؤال بپرسی، تا بعد از کلاس هم خودت ادامه بدی.'] },
   { who: 'snake', segs: ['سسس... اینم سه تا قانون بازی. برنامه‌نویسی فقط بلد بودن لازم نداره؛ مهم‌ترینش کنجکاویه!'], act: 'rules', page: 'rules' },
   { who: 'chef',  segs: ['آماده‌ای؟ ', { code: 'Continue' }, ' رو بزن تا بریم سر اجاق!'], page: 'rules' }

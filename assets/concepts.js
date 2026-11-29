@@ -684,170 +684,83 @@ print(emoji.emojize(":thumbs_up:"))`, out: "👍" },
       project: true,   // cards are labelled «قدم X از Y» instead of «مفهوم X از Y»
       intro: {
         title: "این بخش درباره‌ی چیست؟",
-        what: "یک پروژه‌ی کوچک که همه‌ی چیزهایی را که یاد گرفتیم کنار هم می‌گذارد: متغیر، لیست و دیکشنری، حلقه، شرط، تابع، ماژول و <b>input</b>. قدم‌به‌قدم می‌سازیمش؛ هر قدم کد قبلی را کمی بزرگ‌تر می‌کند.",
+        what: "یک پروژه‌ی کوچک: <b>ماشین‌حساب</b>. دو عدد و یک عملگر می‌گیرد و جواب را می‌گوید. فقط با چیزهایی که یاد گرفتیم: <b>input</b> و <code>int</code>، تابع با <code>return</code>، و شرط <code>if</code> / <code>elif</code> / <code>else</code>. قدم‌به‌قدم می‌سازیمش؛ هر قدم کد قبلی را کمی بزرگ‌تر می‌کند.",
         why: "",
-        visual: { type: "flow", steps: ["📋 خرج‌ها", "➕ جمع کل", "🏆 گران‌ترین", "💰 مقایسه با بودجه"] },
+        visual: { type: "flow", steps: ["🔢 دو عدد و عملگر", "🧮 تابع calculate", "🔀 if / elif", "✅ جواب"] },
       },
       items: [
         { term: "نقشه", title: "اول نقشه، بعد کد", en: "Planning with comments",
-          what: "برنامه‌نویس‌ها قبل از کد زدن، کار را به چند قدم کوچک می‌شکنند. ما قدم‌ها را به‌صورت کامنت می‌نویسیم؛ پایتون آن‌ها را اجرا نمی‌کند، ولی راه را به ما نشان می‌دهد.",
+          what: "برنامه‌نویس‌ها قبل از کد زدن، کار را به چند قدم کوچک می‌شکنند. ما قدم‌ها را به‌صورت کامنت می‌نویسیم؛ پایتون آن‌ها را اجرا نمی‌کند.",
           life: ["🗺️", "قبل از سفر، مسیر را روی نقشه علامت می‌زنی؛ بعد راه می‌افتی."],
-          code: C`# دفترچه‌ی خرج هفته
-# ۱. عنوان و تاریخ امروز را چاپ کن
-# ۲. خرج‌ها را یکی‌یکی چاپ کن
-# ۳. جمع کل را حساب کن
-# ۴. گران‌ترین خرج را پیدا کن
-# ۵. خرج‌های پرخرج را جدا کن
-# ۶. بودجه را بپرس و نتیجه را بگو`, out: "(فقط نقشه است؛ چیزی چاپ نمی‌شود)",
+          code: C`# ماشین‌حساب
+# ۱. دو عدد و یک عملگر از کاربر بگیر
+# ۲. تابعی بساز که حساب کند و جواب را برگرداند
+# ۳. داخل تابع با if تصمیم بگیر کدام عمل انجام شود
+# ۴. تابع را صدا بزن و جواب را چاپ کن`, out: "(فقط نقشه است؛ چیزی چاپ نمی‌شود)",
           note: "هر قدمِ این نقشه، یکی از کارت‌های بعدی است." },
-        { term: "date", title: "عنوان و تاریخ گزارش", en: "Imports and output",
-          what: "از ماژول <code>datetime</code> ابزار <code>date</code> را برمی‌داریم و بالای گزارش، عنوان و تاریخ امروز را چاپ می‌کنیم.",
-          life: ["🗓️", "بالای هر گزارش یا فاکتور، تاریخش نوشته می‌شود."],
-          code: C`from datetime import date
+        { term: "input + int", title: "گرفتن عددها", en: "User input and casting",
+          what: "با سه <code>input</code> عدد اول، عملگر و عدد دوم را می‌پرسیم. جواب <code>input</code> همیشه متن است، پس عددها را با <code>int</code> به عدد تبدیل می‌کنیم. عملگر متن می‌ماند.",
+          life: ["🙋", "صندوق‌دار می‌پرسد «چند تا؟ چه کار کنم؟ با چند تا؟» و جواب‌ها را یادداشت می‌کند."],
+          code: C`a = int(input("عدد اول: "))
+op = input("عملگر (+ - * /): ")
+b = int(input("عدد دوم: "))
 
-print("📒 گزارش خرج هفته")
-print("تاریخ:", date.today())`, out: "📒 گزارش خرج هفته\nتاریخ: 2026-03-21   ← (تاریخِ همان روز)" },
-        { term: "list + for", title: "لیست خرج‌ها", en: "List of dictionaries + for loop",
-          what: "هر خرج یک دیکشنری است با دو کلید: <code>item</code> (چه چیزی) و <code>amount</code> (چقدر). همه‌ی خرج‌ها در یک لیست می‌روند و با یک <code>for</code> یکی‌یکی چاپ می‌شوند.",
-          life: ["🧾", "مثل رسیدهای هفته که روی هم گذاشته‌ای و یکی‌یکی نگاهشان می‌کنی."],
-          code: C`expenses = [
-    {"item": "کرایه‌ی تاکسی", "amount": 120000},
-    {"item": "کتاب", "amount": 250000},
-    {"item": "قهوه", "amount": 60000},
-    {"item": "شارژ موبایل", "amount": 100000},
-    {"item": "سینما", "amount": 180000},
-]
+print(a, op, b)`, out: "عدد اول: 12\nعملگر (+ - * /): *\nعدد دوم: 3\n12 * 3",
+          note: "در این خروجی، 12 و * و 3 را کاربر تایپ کرده." },
+        { term: "def", title: "تابع حساب", en: "Function with return",
+          what: "تابع <code>calculate</code> سه چیز می‌گیرد: دو عدد و عملگر. جواب را با <code>return</code> پس می‌دهد. فعلاً فقط جمع بلد است؛ در قدم بعد بقیه‌ی عمل‌ها را یادش می‌دهیم.",
+          life: ["🧮", "ماشین‌حساب: عددها را می‌دهی، جواب را تحویل می‌گیری؛ لازم نیست بدانی داخلش چه می‌گذرد."],
+          code: C`def calculate(a, op, b):
+    return a + b
 
-for e in expenses:
-    item = e["item"]
-    amount = e["amount"]
-    print(f"- {item}: {amount:,} تومان")`, out: "- کرایه‌ی تاکسی: 120,000 تومان\n- کتاب: 250,000 تومان\n- قهوه: 60,000 تومان\n- شارژ موبایل: 100,000 تومان\n- سینما: 180,000 تومان",
-          note: "<code>{amount:,}</code> یعنی عدد را با <b>جداکننده‌ی هزارگان</b> چاپ کن: <code>120000</code> می‌شود <code>120,000</code>. فقط یک ویرگول بعد از دو نقطه، داخل آکولادِ f-string. خودِ عدد عوض نمی‌شود؛ فقط شکل چاپش." },
-        { term: "total", title: "جمع کل", en: "Accumulator variable",
-          what: "متغیر <code>total</code> با صفر شروع می‌شود و در هر دور حلقه، مبلغ آن خرج به آن اضافه می‌شود. آخر حلقه، <code>total</code> جمع همه است.",
-          life: ["🐷", "قلک: هر روز پولی داخلش می‌اندازی و آخر هفته می‌شماری چقدر شده."],
-          code: C`expenses = [
-    {"item": "کرایه‌ی تاکسی", "amount": 120000},
-    {"item": "کتاب", "amount": 250000},
-    {"item": "قهوه", "amount": 60000},
-    {"item": "شارژ موبایل", "amount": 100000},
-    {"item": "سینما", "amount": 180000},
-]
+print(calculate(12, "+", 3))
+print(calculate(7, "+", 8))`, out: "15\n15",
+          note: "یک بار تعریف کردیم و دو بار صدا زدیم. <code>op</code> را فعلاً به کار نبرده‌ایم؛ قدم بعد سراغش می‌رویم." },
+        { term: "if / elif", title: "تصمیم: کدام عمل؟", en: "if / elif / else inside a function",
+          what: "داخل تابع با <code>if</code> و <code>elif</code> می‌پرسیم عملگر کدام است و همان عمل را انجام می‌دهیم. اگر هیچ‌کدام نبود، <code>else</code> می‌گوید این عملگر را نمی‌شناسیم. تقسیم بر صفر را هم جدا می‌گیریم.",
+          life: ["🔀", "صندوق‌دار نگاه می‌کند چه خواسته‌ای: جمع؟ تفریق؟ ضرب؟ تقسیم؟ و همان را حساب می‌کند."],
+          code: C`def calculate(a, op, b):
+    if op == "+":
+        return a + b
+    elif op == "-":
+        return a - b
+    elif op == "*":
+        return a * b
+    elif op == "/":
+        if b == 0:
+            return "تقسیم بر صفر نداریم!"
+        return a / b
+    else:
+        return "این عملگر را نمی‌شناسم"
 
-total = 0
-for e in expenses:
-    item = e["item"]
-    amount = e["amount"]
-    print(f"- {item}: {amount:,} تومان")
-    total = total + amount
+print(calculate(12, "*", 3))
+print(calculate(12, "/", 0))
+print(calculate(12, "%", 3))`, out: "36\nتقسیم بر صفر نداریم!\nاین عملگر را نمی‌شناسم",
+          note: "همین که یک <code>return</code> اجرا شود، تابع تمام می‌شود و بقیه‌ی خط‌ها اجرا نمی‌شوند." },
+        { term: "برنامه‌ی کامل", title: "ماشین‌حساب کامل", en: "Putting it all together",
+          what: "حالا همه‌ی تکه‌ها کنار هم: تابع <code>calculate</code>، سه <code>input</code>، صدا زدن تابع و چاپ جواب.",
+          life: ["✅", "دکمه‌ها را می‌زنی و جواب روی صفحه‌ی ماشین‌حساب می‌آید."],
+          code: C`def calculate(a, op, b):
+    if op == "+":
+        return a + b
+    elif op == "-":
+        return a - b
+    elif op == "*":
+        return a * b
+    elif op == "/":
+        if b == 0:
+            return "تقسیم بر صفر نداریم!"
+        return a / b
+    else:
+        return "این عملگر را نمی‌شناسم"
 
-print(f"جمع کل: {total:,} تومان")`, out: "- کرایه‌ی تاکسی: 120,000 تومان\n- کتاب: 250,000 تومان\n- قهوه: 60,000 تومان\n- شارژ موبایل: 100,000 تومان\n- سینما: 180,000 تومان\nجمع کل: 710,000 تومان" },
-        { term: "def", title: "تابعِ جمع", en: "Function with return",
-          what: "کار جمع زدن را در تابع <code>total_of</code> می‌گذاریم. لیست را می‌گیرد و جمع را با <code>return</code> تحویل می‌دهد؛ هر جا لازم شد، فقط صدایش می‌زنیم.",
-          life: ["🧮", "ماشین‌حساب: عددها را می‌دهی، جمع را تحویل می‌گیری."],
-          code: C`def total_of(expenses):
-    total = 0
-    for e in expenses:
-        total = total + e["amount"]
-    return total
+a = int(input("عدد اول: "))
+op = input("عملگر (+ - * /): ")
+b = int(input("عدد دوم: "))
 
-expenses = [
-    {"item": "کرایه‌ی تاکسی", "amount": 120000},
-    {"item": "کتاب", "amount": 250000},
-    {"item": "قهوه", "amount": 60000},
-    {"item": "شارژ موبایل", "amount": 100000},
-    {"item": "سینما", "amount": 180000},
-]
-
-total = total_of(expenses)
-print(f"جمع کل: {total:,} تومان")`, out: "جمع کل: 710,000 تومان" },
-        { term: "if", title: "گران‌ترین خرج", en: "Finding the maximum with if",
-          what: "دو متغیر «بزرگ‌ترینِ تا این‌جا» را نگه می‌دارند. در هر دور، اگر مبلغ این خرج بیشتر بود، جای قبلی را می‌گیرد.",
-          life: ["🏆", "مسابقه‌ی پرش: هر کس بالاتر پرید، رکورد به اسم او می‌شود."],
-          code: C`expenses = [
-    {"item": "کرایه‌ی تاکسی", "amount": 120000},
-    {"item": "کتاب", "amount": 250000},
-    {"item": "قهوه", "amount": 60000},
-    {"item": "شارژ موبایل", "amount": 100000},
-    {"item": "سینما", "amount": 180000},
-]
-
-biggest_item = ""
-biggest_amount = 0
-for e in expenses:
-    if e["amount"] > biggest_amount:
-        biggest_amount = e["amount"]
-        biggest_item = e["item"]
-
-print(f"گران‌ترین خرج: {biggest_item} ({biggest_amount:,} تومان)")`, out: "گران‌ترین خرج: کتاب (250,000 تومان)",
-          note: "<code>max</code> هم هست، ولی این‌جا با حلقه و <code>if</code> خودمان پیدا کردیم تا ببینیم پیدا کردن بزرگ‌ترین از درون چطور کار می‌کند." },
-        { term: "append", title: "خرج‌های پرخرج", en: "Filtering into a new list",
-          what: "یک لیست خالی می‌سازیم و هر خرجی که بیشتر از ۱۵۰ هزار تومان بود، با <code>append</code> به آن اضافه می‌کنیم.",
-          life: ["🔍", "از بین رسیدها، فقط گران‌ها را جدا می‌کنی تا ببینی پولت کجا رفته."],
-          code: C`expenses = [
-    {"item": "کرایه‌ی تاکسی", "amount": 120000},
-    {"item": "کتاب", "amount": 250000},
-    {"item": "قهوه", "amount": 60000},
-    {"item": "شارژ موبایل", "amount": 100000},
-    {"item": "سینما", "amount": 180000},
-]
-
-pricey = []
-for e in expenses:
-    if e["amount"] > 150000:
-        pricey.append(e["item"])
-
-print("خرج‌های پرخرج:", pricey)
-print("تعداد:", len(pricey))`, out: "خرج‌های پرخرج: ['کتاب', 'سینما']\nتعداد: 2" },
-        { term: "input", title: "بودجه و برنامه‌ی کامل", en: "Putting it all together",
-          what: "حالا همه‌ی تکه‌ها کنار هم: بودجه را با <code>input</code> می‌پرسیم، با <code>int</code> به عدد تبدیل می‌کنیم، و با <code>if</code> و <code>else</code> می‌گوییم چقدر باقی مانده یا چقدر بیشتر خرج شده.",
-          life: ["💰", "آخر هفته، خرج‌هایت را با بودجه‌ای که گذاشته بودی مقایسه می‌کنی."],
-          code: C`from datetime import date
-
-def total_of(expenses):
-    total = 0
-    for e in expenses:
-        total = total + e["amount"]
-    return total
-
-expenses = [
-    {"item": "کرایه‌ی تاکسی", "amount": 120000},
-    {"item": "کتاب", "amount": 250000},
-    {"item": "قهوه", "amount": 60000},
-    {"item": "شارژ موبایل", "amount": 100000},
-    {"item": "سینما", "amount": 180000},
-]
-
-print("📒 گزارش خرج هفته")
-print("تاریخ:", date.today())
-
-for e in expenses:
-    item = e["item"]
-    amount = e["amount"]
-    print(f"- {item}: {amount:,} تومان")
-
-total = total_of(expenses)
-print(f"جمع کل: {total:,} تومان")
-
-biggest_item = ""
-biggest_amount = 0
-pricey = []
-for e in expenses:
-    if e["amount"] > biggest_amount:
-        biggest_amount = e["amount"]
-        biggest_item = e["item"]
-    if e["amount"] > 150000:
-        pricey.append(e["item"])
-
-print(f"گران‌ترین خرج: {biggest_item} ({biggest_amount:,} تومان)")
-print("خرج‌های پرخرج:", pricey)
-
-budget = int(input("بودجه‌ی این هفته چند تومان است؟ "))
-if total <= budget:
-    print(f"آفرین! {budget - total:,} تومان باقی ماند.")
-else:
-    print(f"مراقب باش! {total - budget:,} تومان بیشتر از بودجه خرج کردی.")`, out: "📒 گزارش خرج هفته\nتاریخ: 2026-03-21   ← (تاریخِ همان روز)\n- کرایه‌ی تاکسی: 120,000 تومان\n- کتاب: 250,000 تومان\n- قهوه: 60,000 تومان\n- شارژ موبایل: 100,000 تومان\n- سینما: 180,000 تومان\nجمع کل: 710,000 تومان\nگران‌ترین خرج: کتاب (250,000 تومان)\nخرج‌های پرخرج: ['کتاب', 'سینما']\nبودجه‌ی این هفته چند تومان است؟ 800000\nآفرین! 90,000 تومان باقی ماند.",
-          note: "یک بار با بودجه‌ی <code>800000</code> و یک بار با <code>500000</code> اجرا کن تا هر دو شاخه‌ی <code>if</code> را ببینی." },
+result = calculate(a, op, b)
+print(f"{a} {op} {b} = {result}")`, out: "عدد اول: 12\nعملگر (+ - * /): *\nعدد دوم: 3\n12 * 3 = 36",
+          note: "چند بار با عددها و عملگرهای مختلف اجرا کن؛ یک بار هم تقسیم بر صفر را امتحان کن." },
       ],
     },
 
