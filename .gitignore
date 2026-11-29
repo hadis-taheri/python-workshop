@@ -4,3 +4,6 @@ docs/
 .claude/
 start-workshop.bat
 _preview*
+# game-style welcome and finale screens: kept on the instructor's laptop only
+welcome.html
+finale.html

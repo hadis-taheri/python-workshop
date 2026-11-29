@@ -181,7 +181,7 @@
     var foot = document.createElement("div");
     foot.className = "sec-foot step hidden";
     foot.innerHTML =
-      (sec < L.length - 1 ? '<button class="btn btn-primary" data-go="' + (sec + 1) + '">بخش بعد: ' + esc(L[sec + 1].title) + " ←</button>" : '<a class="btn btn-primary btn-finale" href="finale.html">🏁 پایان ماموریت</a>') +
+      (sec < L.length - 1 ? '<button class="btn btn-primary" data-go="' + (sec + 1) + '">بخش بعد: ' + esc(L[sec + 1].title) + " ←</button>" : "<span>🎉 پایان کارگاه</span>") +
       (sec > 0 ? '<button class="btn" data-go="' + (sec - 1) + '">→ بخش قبل</button>' : "<span></span>");
     foot._build = function () {};
     foot.querySelectorAll("[data-go]").forEach(function (b) {

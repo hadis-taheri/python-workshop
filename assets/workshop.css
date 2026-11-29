@@ -545,5 +545,3 @@ details.field[open] { gap: .5em; }
 .concept .c-en { margin: -.2em 0 .6em; color: var(--ink-2); font-size: .92em; }
 .concept .c-en span { font-family: "Source Sans 3", system-ui, sans-serif; font-weight: 600; color: var(--accent-strong); unicode-bidi: isolate; }
 
-/* last section: opens the pixel-art finale screen */
-.btn-finale { text-decoration: none; display: inline-flex; align-items: center; }
