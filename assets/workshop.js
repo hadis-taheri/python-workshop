@@ -152,7 +152,8 @@
       "</div>";
     stage.appendChild(head);
     // put the live exercise right before the "common errors" block (or before the prompt card)
-    var blocks = s.blocks.slice();
+    // the opening analogy («تشبیه») box was removed on request; hook blocks stay in the data, unused
+    var blocks = s.blocks.filter(function (b) { return b.t !== "hook"; });
     // order there: click-to-learn (lines/tiles) -> live exercise -> quiz
     var key = s.key;   // data in live/explore/concepts is keyed by lesson key, not position
     // lessons 1-10 and the practice section set noExtras: their exercises live in the practice section
